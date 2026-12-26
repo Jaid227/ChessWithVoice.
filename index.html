@@ -168,7 +168,9 @@
 
     .lesson-hero-piece.is-speaking,
     .piece-art.is-speaking,
-    .legend-chip.is-speaking {
+    .legend-chip.is-speaking,
+    .shield-hero-piece.is-speaking,
+    .strategy-speaker.is-speaking {
       border-color: var(--accent-purple) !important;
       box-shadow: 0 0 0 5px rgba(140, 109, 255, 0.28), 0 8px 20px rgba(140, 109, 255, 0.35);
       animation: talkHop 0.45s infinite alternate ease-in-out;
@@ -346,14 +348,13 @@
       border-radius: 26px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
       z-index: 600;
-      transform: translateX(-115%);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      display: flex;
+      display: none;
       flex-direction: column;
       overflow: hidden;
     }
 
-    .menu-drawer.open { transform: translateX(0); }
+    .menu-drawer.open { display: flex; animation: drawerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes drawerIn { from { transform: translateX(-115%); } to { transform: translateX(0); } }
 
     .drawer-header {
       padding: 15px 18px;
@@ -780,6 +781,10 @@
     .square.hint-sq .sq-overlay { background: var(--sq-hint); box-shadow: inset 0 0 0 3px #8c6dff; }
     .square.explorer-hi .sq-overlay { background: rgba(255, 196, 0, 0.56); box-shadow: inset 0 0 0 2px #ff8c00; }
     .square.explorer-center .sq-overlay { background: rgba(255, 107, 129, 0.45); box-shadow: inset 0 0 0 3px #ff4769; }
+    .square.guard-target .sq-overlay {
+      background: rgba(34, 197, 139, 0.34);
+      box-shadow: inset 0 0 0 4px #22c58b;
+    }
     .square.danger-sq .sq-overlay {
       background: rgba(255, 70, 95, 0.32);
       background-image: repeating-linear-gradient(-45deg, transparent, transparent 5px, rgba(255, 65, 95, 0.25) 5px, rgba(255, 65, 95, 0.25) 10px);
@@ -1271,31 +1276,149 @@
 
     .voice-row-piece svg { width: 42px; height: 42px; }
 
-    .voice-select {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
+    /* Tarjetas para cambiar el tono y la velocidad de cada personaje */
+    #voicesListContainer {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      #voicesListContainer { grid-template-columns: 1fr 1fr; }
+    }
+
+    .voice-row { margin-bottom: 0; }
+
+    .voice-face {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      padding: 3px;
+      border-radius: 16px;
       background: var(--card-bg);
-      color: var(--text-main);
-      font-family: inherit;
-      font-weight: 700;
+      border: 3px solid var(--border);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .voice-face svg { width: 100%; height: 100%; }
+
+    .voice-face.is-speaking {
+      border-color: var(--accent-purple) !important;
+      box-shadow: 0 0 0 5px rgba(140, 109, 255, 0.28), 0 8px 20px rgba(140, 109, 255, 0.35);
+      animation: talkHop 0.45s infinite alternate ease-in-out;
+    }
+
+    .voice-name { font-family: 'Fredoka', sans-serif; font-size: 1.05rem; line-height: 1.15; }
+    .voice-desc { font-size: 0.78rem; }
+
+    .voice-custom-tag {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(34, 197, 139, 0.18);
+      color: #0e9465;
+    }
+
+    [data-theme="dark"] .voice-custom-tag { color: #67f0be; }
+
+    .voice-custom-tag.custom {
+      background: rgba(140, 109, 255, 0.2);
+      color: var(--accent-purple);
+    }
+
+    .voice-slider-row { display: flex; flex-direction: column; gap: 2px; }
+
+    .voice-slider-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
       font-size: 0.88rem;
     }
 
-    .voice-sliders {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      font-size: 0.8rem;
+    .voice-value-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      font-size: 0.78rem;
       font-weight: 800;
-      color: var(--text-soft);
+      white-space: nowrap;
     }
 
-    .voice-sliders input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent-purple);
+    .voice-slider-ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-soft);
+      padding: 0 2px;
     }
+
+    .voice-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 34px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .voice-slider::-webkit-slider-runnable-track {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), var(--accent-coral));
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .voice-slider.rate::-webkit-slider-runnable-track {
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-yellow), var(--accent-orange));
+    }
+
+    .voice-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      margin-top: -11px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid var(--accent-purple);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .voice-slider.rate::-webkit-slider-thumb { border-color: var(--accent-orange); }
+
+    .voice-slider::-moz-range-track {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), var(--accent-coral));
+      border: 2px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .voice-slider.rate::-moz-range-track {
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-yellow), var(--accent-orange));
+    }
+
+    .voice-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid var(--accent-purple);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .voice-slider.rate::-moz-range-thumb { border-color: var(--accent-orange); }
+
 
     .promo-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
 
@@ -1315,6 +1438,84 @@
 
     .promo-btn:hover { border-color: var(--accent-green); transform: translateY(-3px); }
     .promo-btn svg { width: 52px; height: 52px; }
+
+
+    /* =====================================================
+       ESCUDO DEL REINO, ESTRATEGIAS Y AVISO DE VOZ ÚNICA
+    ====================================================== */
+    .voice-notice {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 140%);
+      width: min(560px, calc(100vw - 28px));
+      z-index: 920;
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 3px solid var(--accent-purple);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 13px 42px 13px 16px;
+      font-weight: 800;
+      line-height: 1.4;
+      display: none;
+    }
+    .voice-notice.show { display: block; transform: translate(-50%, 0); animation: voiceNoticeIn 0.28s ease; }
+    @keyframes voiceNoticeIn { from { transform: translate(-50%, 140%); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    .voice-notice button {
+      position: absolute; top: 8px; right: 8px; width: 30px; height: 30px;
+      border-radius: 50%; background: var(--card-soft); color: var(--text-main);
+      border: 2px solid var(--border); font-weight: 800;
+    }
+    .shield-counter {
+      width: min(100%, var(--board-max));
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--card-bg);
+      border: 3px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+      font-weight: 800;
+    }
+    .shield-count { border-radius: 15px; padding: 7px 6px; line-height: 1.15; }
+    .shield-count.attack { background: rgba(255, 71, 105, 0.15); color: #c81f45; }
+    .shield-count.defend { background: rgba(34, 197, 139, 0.17); color: #087a54; }
+    [data-theme="dark"] .shield-count.attack { color: #ff9ab0; }
+    [data-theme="dark"] .shield-count.defend { color: #67f0be; }
+    .shield-count strong { display: block; font-family: 'Fredoka', sans-serif; font-size: 1.55rem; }
+    .shield-vs { font-family: 'Fredoka', sans-serif; color: var(--text-soft); }
+    .shield-hero-piece, .strategy-speaker {
+      width: 78px; height: 78px; flex-shrink: 0;
+      background: var(--card-soft); border-radius: 22px; padding: 6px;
+      border: 3px solid var(--border); display: grid; place-items: center; cursor: pointer;
+    }
+    .shield-hero-piece svg, .strategy-speaker svg { width: 100%; height: 100%; }
+    .shield-question { display: none; }
+    .shield-question.show { display: block; }
+    .strategy-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .strategy-card {
+      background: var(--card-bg); border: 3px solid var(--border); border-radius: 24px;
+      padding: 17px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 9px;
+    }
+    .strategy-card.active { border-color: var(--accent-purple); background: linear-gradient(180deg, rgba(140,109,255,0.14), var(--card-bg)); }
+    .strategy-card h3 { font-size: 1.16rem; display: flex; align-items: center; gap: 8px; }
+    .strategy-card p { margin: 0; color: var(--text-soft); font-weight: 700; line-height: 1.45; flex: 1; }
+    .strategy-kind { align-self: flex-start; }
+    .strategy-card .btn-row { margin-top: 2px; }
+    @media (max-width: 560px) {
+      .shield-hero-piece, .strategy-speaker { width: 64px; height: 64px; }
+      .shield-counter { grid-template-columns: 1fr auto 1fr; padding: 8px; }
+    }
 
     /* =====================================================
        PIE DE PÁGINA
@@ -1347,6 +1548,10 @@
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
+  <div class="voice-notice" id="voiceNotice" role="status" aria-live="polite">
+    <span id="voiceNoticeText"></span>
+    <button id="voiceNoticeClose" aria-label="Cerrar aviso de voz">✕</button>
+  </div>
 
   <div class="app-shell">
     <!-- BARRA SUPERIOR CON MINIMENÚ EN LA ESQUINA -->
@@ -1383,8 +1588,14 @@
         <button class="nav-item" data-view="lessons">
           <span class="nav-emoji">🗣️</span> Escuela Parlante
         </button>
+        <button class="nav-item" data-view="shield">
+          <span class="nav-emoji">🛡️</span> El Escudo del Reino
+        </button>
         <button class="nav-item" data-view="board">
           <span class="nav-emoji">🗺️</span> El Tablero y Equipo
+        </button>
+        <button class="nav-item" data-view="strategies">
+          <span class="nav-emoji">🧠</span> Trucos y Estrategias
         </button>
         <button class="nav-item" data-view="puzzles">
           <span class="nav-emoji">⭐</span> Retos Mágicos
@@ -1422,7 +1633,7 @@
         </div>
 
         <button class="btn-voice-config" id="openVoicesBtn">
-          🎙️ Ajustar Voces de cada Pieza
+          🎙️ Voces de cada pieza
         </button>
 
         <button class="btn-danger-soft" id="resetProgressBtn">
@@ -1440,7 +1651,7 @@
           <div class="tap-hint-pill">👆 ¡Toca cualquier pieza para escuchar su voz!</div>
           <h1 class="hero-title">¡Bienvenido al Reino de Ajedrez Parlante!</h1>
           <p class="hero-sub">
-            Cada pieza tiene su propia personalidad y voz: ¡hazle preguntas, escúchala explicarte sus movimientos paso a paso y practica en un tablero real!
+            Cada pieza tiene su propia personalidad y tono: ¡hazle preguntas, escúchala explicarte sus movimientos paso a paso y practica en un tablero real!
           </p>
           <div class="btn-row" style="justify-content:center;">
             <button class="btn-pill bg-purple" onclick="goToView('lessons')" style="font-size:1.03rem; padding:12px 22px;">
@@ -1466,7 +1677,13 @@
           <button class="mode-card c-purple" onclick="goToView('lessons')">
             <div class="mode-icon-circle bg-purple">🗣️</div>
             <h3>Escuela Parlante</h3>
-            <p>Cada pieza se presenta con su propia voz, responde tus preguntas y te guía paso a paso.</p>
+            <p>Cada pieza se presenta hablando, responde tus preguntas y te guía paso a paso.</p>
+          </button>
+
+          <button class="mode-card c-green" onclick="goToView('shield')">
+            <div class="mode-icon-circle bg-green">🛡️</div>
+            <h3>El Escudo del Reino</h3>
+            <p>Aprende a proteger un mismo punto con varias piezas para ganar el ataque.</p>
           </button>
 
           <button class="mode-card c-blue" onclick="goToView('board')">
@@ -1475,10 +1692,16 @@
             <p>Explora filas, columnas y diagonales, y toca a cada miembro del equipo para oír su cuento.</p>
           </button>
 
+          <button class="mode-card c-purple" onclick="goToView('strategies')">
+            <div class="mode-icon-circle bg-purple">🧠</div>
+            <h3>Trucos y Estrategias</h3>
+            <p>Horquilla, clavada, sobreprotección, centro, finales y planes para pensar como campeón.</p>
+          </button>
+
           <button class="mode-card c-orange" onclick="goToView('puzzles')">
             <div class="mode-icon-circle bg-orange">⭐</div>
             <h3>Retos Mágicos</h3>
-            <p>6 misiones reales con pista hablada y reglas oficiales: al paso, enroque, coronación y mate.</p>
+            <p>18 misiones reales con pista hablada: protección, tácticas, al paso, enroque, coronación y mate.</p>
           </button>
 
           <button class="mode-card c-green" onclick="goToView('play')">
@@ -1493,7 +1716,7 @@
       <section class="view" id="view-lessons">
         <div class="section-head">
           <h2 class="section-title">🗣️ Escuela Parlante Paso a Paso</h2>
-          <button class="btn-soft" id="lessonOpenVoicesBtn">🎙️ Cambiar voces</button>
+          <button class="btn-soft" id="lessonOpenVoicesBtn">🎙️ Voces de cada pieza</button>
         </div>
 
         <div class="piece-picker" id="lessonPiecePicker"></div>
@@ -1614,6 +1837,126 @@
             </div>
           </div>
         </div>
+      </section>
+
+
+      <!-- ================= VISTA: EL ESCUDO DEL REINO ================= -->
+      <section class="view" id="view-shield">
+        <div class="section-head">
+          <h2 class="section-title">🛡️ El Escudo del Reino: aprende a proteger</h2>
+          <span class="chip green" id="shieldProgressChip">0 / 8 pasos</span>
+        </div>
+        <div class="piece-picker" id="shieldStepPicker"></div>
+        <div class="workspace">
+          <div class="board-column">
+            <div class="turn-banner">
+              <span id="shieldBanner">Protege con tus propias piezas</span>
+              <span id="shieldStepCounter">Paso 1 / 8</span>
+            </div>
+            <div class="shield-counter" aria-live="polite">
+              <div class="shield-count attack">⚔️ Atacantes<strong id="shieldAttackers">0</strong></div>
+              <div class="shield-vs">vs<br><span id="shieldTargetLabel">e4</span></div>
+              <div class="shield-count defend">🛡️ Defensores<strong id="shieldDefenders">0</strong></div>
+            </div>
+            <div class="board-frame" id="shieldBoardFrame">
+              <div class="board-inner" id="shieldBoard"></div>
+              <svg class="board-arrows" id="shieldArrows" viewBox="0 0 800 800"></svg>
+            </div>
+            <p class="muted" style="margin:0; text-align:center;">🔴 Flechas rojas: atacan el punto &nbsp;·&nbsp; 🟢 Flechas verdes: lo protegen</p>
+          </div>
+          <div class="info-panel">
+            <div class="lesson-header-row">
+              <div class="shield-hero-piece" id="shieldHeroPiece" title="¡Tócame para escucharme hablar!"></div>
+              <div style="min-width:0;">
+                <h3 id="shieldStepTitle" style="font-size:1.38rem;"></h3>
+                <div class="lesson-meta-chips">
+                  <span class="chip green">🛡️ Proteger en equipo</span>
+                  <span class="chip purple">🎙️ Una sola voz</span>
+                </div>
+              </div>
+            </div>
+            <div class="coach-bubble purple" id="shieldCoach">
+              <div class="coach-top">
+                <span class="coach-emoji" id="shieldCoachEmoji">🛡️</span>
+                <div id="shieldCoachText" style="flex:1;"></div>
+              </div>
+              <div class="speech-controls">
+                <button class="btn-talk" id="shieldSpeakBtn">🔊 Escuchar de nuevo</button>
+                <button class="btn-stop-talk" id="shieldStopBtn">⏹️ Callar</button>
+                <div class="voice-wave" id="shieldVoiceWave"><span></span><span></span><span></span><span></span></div>
+              </div>
+            </div>
+            <div class="qa-box shield-question" id="shieldQuestionBox">
+              <div class="qa-title"><span id="shieldQuestionText"></span></div>
+              <div class="qa-grid" id="shieldQuestionGrid"></div>
+            </div>
+            <ul class="fact-list">
+              <li>Antes de capturar, cuenta: <strong>⚔️ atacantes contra 🛡️ defensores</strong>.</li>
+              <li>Si varias piezas tuyas cuidan el mismo punto, tu ataque se vuelve muy fuerte.</li>
+              <li>Proteger también es atacar: obligas al rival a gastar piezas defendiendo.</li>
+            </ul>
+            <div class="btn-row">
+              <button class="btn-pill bg-orange" id="shieldActionBtn" style="display:none;">▶️ Ver intercambio</button>
+              <button class="btn-soft" id="shieldResetBtn">🔄 Reintentar paso</button>
+            </div>
+            <div class="btn-row" style="justify-content:space-between; padding-top:8px; border-top:2px solid var(--border);">
+              <button class="btn-soft" id="shieldPrevBtn">⬅️ Anterior</button>
+              <button class="btn-pill bg-green" id="shieldNextBtn">Siguiente ➡️</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VISTA: TRUCOS Y ESTRATEGIAS ================= -->
+      <section class="view" id="view-strategies">
+        <div class="section-head">
+          <h2 class="section-title">🧠 Trucos y Estrategias del Reino</h2>
+          <span class="chip purple" id="strategyProgressChip">0 tarjetas exploradas</span>
+        </div>
+        <div class="workspace">
+          <div class="board-column">
+            <div class="turn-banner">
+              <span id="strategyBanner">Toca una tarjeta para ver su ejemplo</span>
+              <span id="strategyKindTag" class="chip purple">Táctica</span>
+            </div>
+            <div class="board-frame" id="strategyBoardFrame">
+              <div class="board-inner" id="strategyBoard"></div>
+              <svg class="board-arrows" id="strategyArrows" viewBox="0 0 800 800"></svg>
+            </div>
+          </div>
+          <div class="info-panel">
+            <div class="lesson-header-row">
+              <div class="strategy-speaker" id="strategySpeaker" title="¡Tócame para escuchar la explicación!"></div>
+              <div style="min-width:0;">
+                <h3 id="strategyTitle" style="font-size:1.38rem;"></h3>
+                <div class="lesson-meta-chips" id="strategyMetaChips"></div>
+              </div>
+            </div>
+            <div class="coach-bubble purple" id="strategyCoach">
+              <div class="coach-top">
+                <span class="coach-emoji" id="strategyCoachEmoji">🧠</span>
+                <div id="strategyCoachText" style="flex:1;"></div>
+              </div>
+              <div class="speech-controls">
+                <button class="btn-talk" id="strategySpeakBtn">🔊 Escuchar</button>
+                <button class="btn-stop-talk" id="strategyStopBtn">⏹️ Callar</button>
+                <div class="voice-wave" id="strategyVoiceWave"><span></span><span></span><span></span><span></span></div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn-pill bg-orange" id="strategyReplayBtn">▶️ Animar flechas</button>
+              <button class="btn-soft" id="strategyShieldBtn">🛡️ Ir al Escudo del Reino</button>
+            </div>
+            <p class="muted" style="margin:0;">Cada tarjeta trae un mini-ejemplo en el tablero. Tócala, mira las flechas y escucha la explicación.</p>
+          </div>
+        </div>
+        <div class="strategy-filters" id="strategyFilters">
+          <button class="btn-soft active" data-strategy-filter="all">🌈 Todas</button>
+          <button class="btn-soft" data-strategy-filter="Táctica">⚔️ Tácticas</button>
+          <button class="btn-soft" data-strategy-filter="Técnica">🛠️ Técnicas</button>
+          <button class="btn-soft" data-strategy-filter="Estrategia">🗺️ Estrategias</button>
+        </div>
+        <div class="strategy-grid" id="strategyGrid"></div>
       </section>
 
       <!-- ================= VISTA 4: RETOS MÁGICOS ================= -->
@@ -1751,22 +2094,24 @@
   <div class="modal-overlay" id="voicesModal">
     <div class="modal-box wide">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
-        <h3 style="font-size:1.4rem;">🎙️ Voces de cada Pieza</h3>
-        <button class="btn-close" id="voicesCloseBtn" aria-label="Cerrar selector de voces">✕</button>
+        <h3 style="font-size:1.4rem;">🎙️ Voces de cada pieza</h3>
+        <button class="btn-close" id="voicesCloseBtn" aria-label="Cerrar voces de cada pieza">✕</button>
       </div>
       <div class="coach-bubble purple" id="voicesInfoBanner" style="font-size:0.84rem; margin-bottom:12px;">
         <div class="coach-top">
           <span class="coach-emoji">💡</span>
           <div id="voicesInfoText">
-            El navegador asigna automáticamente las voces en español más naturales que tenga tu equipo.
-            <strong>Consejo:</strong> en <em>Microsoft Edge</em> o <em>Google Chrome</em> aparecen voces neuronales más realistas.
+            Todas las piezas usan solamente la voz <strong>Google español de Estados Unidos (es-US)</strong>, pero cada personaje tiene su propio <strong>tono</strong> y su propia <strong>velocidad</strong>. Mueve los deslizadores y toca «▶️ Probar» para escucharlo.
           </div>
         </div>
       </div>
       <div id="voicesListContainer"></div>
       <div class="btn-row" style="justify-content:space-between; margin-top:12px;">
-        <button class="btn-soft" id="voicesAutoBtn">✨ Restaurar voces automáticas</button>
-        <button class="btn-pill bg-green" id="voicesDoneBtn">Listo</button>
+        <button class="btn-soft" id="voicesResetBtn">✨ Restaurar tonos automáticos</button>
+        <span class="btn-row">
+          <button class="btn-soft" id="voicesAutoBtn">⏹️ Callar</button>
+          <button class="btn-pill bg-green" id="voicesDoneBtn">Listo</button>
+        </span>
       </div>
     </div>
   </div>
@@ -1875,8 +2220,29 @@
       tts: true,
       autoSpeak: true,
       hints: true,
-      voicePrefs: {} // { [pieceId]: { voiceURI, pitch, rate } }
+      shieldSteps: [],
+      shieldDone: false,
+      strategiesViewed: [],
+      voicePrefs: {} // Tono y velocidad elegidos por personaje: { p: { pitch, rate }, ... }
     };
+
+    // Solo se conservan tono/velocidad numéricos y dentro de rango; cualquier
+    // formato viejo o dañado se descarta y ese personaje usa sus valores automáticos.
+    function sanitizeVoicePrefs(raw) {
+      const clean = {};
+      if (!raw || typeof raw !== 'object') return clean;
+      Object.keys(raw).forEach(pid => {
+        const entry = raw[pid];
+        if (!entry || typeof entry !== 'object') return;
+        const pitch = Number(entry.pitch);
+        const rate = Number(entry.rate);
+        if (!Number.isFinite(pitch) && !Number.isFinite(rate)) return;
+        clean[pid] = {};
+        if (Number.isFinite(pitch)) clean[pid].pitch = Math.max(0.5, Math.min(2.0, pitch));
+        if (Number.isFinite(rate)) clean[pid].rate = Math.max(0.5, Math.min(1.5, rate));
+      });
+      return clean;
+    }
 
     let progress = loadProgress();
 
@@ -1885,7 +2251,15 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return { ...DEFAULT_PROGRESS, ...parsed, voicePrefs: parsed.voicePrefs || {} };
+          return {
+          ...DEFAULT_PROGRESS,
+          ...parsed,
+          completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
+          completedPuzzles: Array.isArray(parsed.completedPuzzles) ? parsed.completedPuzzles : [],
+          shieldSteps: Array.isArray(parsed.shieldSteps) ? parsed.shieldSteps : [],
+          strategiesViewed: Array.isArray(parsed.strategiesViewed) ? parsed.strategiesViewed : [],
+          voicePrefs: sanitizeVoicePrefs(parsed.voicePrefs)
+        };
         }
       } catch (e) {}
       return { ...DEFAULT_PROGRESS, voicePrefs: {} };
@@ -1916,7 +2290,8 @@
         gender: 'f',
         defaultPitch: 1.48,
         defaultRate: 1.07,
-        voiceDesc: 'Voz aguda, rápida y curiosa',
+        voiceDesc: 'Tono agudo, rápido y curioso',
+        testPhrase: '¡Hola! Soy Pipo el Peón, pequeñito pero muy valiente.',
         greet: '¡Hola! Soy Pipo el Peón. Aunque soy pequeñito, soy muy valiente y puedo convertirme en una gran Dama si cruzo todo el tablero.'
       },
       r: {
@@ -1925,7 +2300,8 @@
         gender: 'm',
         defaultPitch: 0.72,
         defaultRate: 0.88,
-        voiceDesc: 'Voz grave, firme y heroica',
+        voiceDesc: 'Tono grave, firme y heroico',
+        testPhrase: 'Saludos, soy Tora la Torre, fuerte como un castillo.',
         greet: '¡Saludos! Soy Tora la Torre, el castillo fuerte del equipo. Camino siempre en líneas rectas y protejo a mi Rey.'
       },
       b: {
@@ -1934,7 +2310,8 @@
         gender: 'm',
         defaultPitch: 0.90,
         defaultRate: 0.95,
-        voiceDesc: 'Voz serena, sabia y viajera',
+        voiceDesc: 'Tono sereno, sabio y viajero',
+        testPhrase: 'Hola, soy Braulio el Alfil y patino en diagonal.',
         greet: '¡Hola, explorador! Soy Braulio el Alfil. Patino en diagonal por casillas del mismo color y nunca cambio de sendero.'
       },
       q: {
@@ -1942,8 +2319,9 @@
         short: 'Dama',
         gender: 'f',
         defaultPitch: 1.12,
-        defaultRate: 1.00,
-        voiceDesc: 'Voz cálida, melodiosa y segura',
+        defaultRate: 0.98,
+        voiceDesc: 'Tono cálido, melodioso y seguro',
+        testPhrase: 'Hola, soy la Reina Clara y me muevo en ocho direcciones.',
         greet: '¡Bienvenida y bienvenido! Soy la Reina Clara. Uno los poderes de la Torre y del Alfil para moverme en ocho direcciones.'
       },
       n: {
@@ -1952,7 +2330,8 @@
         gender: 'm',
         defaultPitch: 1.28,
         defaultRate: 1.16,
-        voiceDesc: 'Voz juguetona, ágil y saltarina',
+        voiceDesc: 'Tono juguetón, ágil y saltarín',
+        testPhrase: '¡Yiiija! Soy Relincho y brinco en forma de ele.',
         greet: '¡Yiiija! Soy Relincho el Caballo. Brincoteo en forma de letra ele y soy el único que puede saltar sobre los muros.'
       },
       k: {
@@ -1961,82 +2340,47 @@
         gender: 'm',
         defaultPitch: 0.62,
         defaultRate: 0.84,
-        voiceDesc: 'Voz muy grave, tranquila y noble',
+        voiceDesc: 'Tono muy grave, tranquilo y noble',
+        testPhrase: 'Hola, soy el Rey Bruno. Un pasito a la vez, con calma.',
         greet: '¡Qué alegría verte! Soy el Rey Bruno. Doy un pasito a la vez y cuento contigo para cuidarme de los jaques.'
       },
       end: {
         name: 'Profesor Búho',
         short: 'Jaque/Mate',
         gender: 'm',
-        defaultPitch: 0.98,
-        defaultRate: 0.96,
-        voiceDesc: 'Voz de cuentacuentos y maestro',
+        defaultPitch: 0.92,
+        defaultRate: 0.88,
+        voiceDesc: 'Tono sabio, pausado y de cuentacuentos',
+        testPhrase: 'Uju, soy el Profesor Búho. Pensemos despacio y con sabiduría.',
         greet: '¡Uju! Soy el Profesor Búho. Aquí te enseño cómo escapar del jaque, cómo dar jaque mate y qué es el empate por ahogado.'
       }
     };
 
     const VoiceEngine = (() => {
       const supported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-      let spanishVoices = [];
-      let autoMap = {};
+      const REQUIRED_VOICE_NAME = 'Google español de Estados Unidos';
+      const REQUIRED_VOICE_LANG = 'es-US';
+      let exactVoice = null;
       let activeUtterance = null;
       let speakTimer = null;
-      let onEndCallback = null;
+      let visualTimer = null;
+      let noticeTimer = null;
+      let visualSpeaking = false;
+      let noticeShown = false;
 
-      function isMaleHint(v) {
-        const n = (v.name || '').toLowerCase();
-        return /jorge|diego|ra[uú]l|pablo|alvaro|álvaro|juan|mateo|carlos|enrique|andr[eé]s|luciano|tom[aá]s|alonso|emilio|gerardo|tomas|miguel|david|antonio|masc|male|man/.test(n);
-      }
-
-      function isFemaleHint(v) {
-        const n = (v.name || '').toLowerCase();
-        return /dalia|sabina|paulina|m[oó]nica|helena|laura|paloma|sof[ií]a|renata|carmen|elena|beatriz|camila|valeria|luc[ií]a|lupe|marisol|ximena|salome|elvira|fem|woman|chica|google espa/.test(n);
-      }
-
-      function scoreVoice(v) {
-        let s = 0;
-        const n = (v.name || '').toLowerCase();
-        const lang = (v.lang || '').toLowerCase();
-        if (/natural|neural|online|premium|enhanced|wavenet|multilingual/.test(n)) s += 50;
-        if (/google/.test(n)) s += 28;
-        if (/microsoft/.test(n)) s += 18;
-        if (lang.includes('es-mx')) s += 20;
-        else if (lang.includes('es-us') || lang.includes('es-419')) s += 16;
-        else if (lang.includes('es-es')) s += 12;
-        else if (lang.startsWith('es')) s += 8;
-        return s;
+      function findExactVoice() {
+        if (!supported) { exactVoice = null; return null; }
+        const all = window.speechSynthesis.getVoices() || [];
+        exactVoice = all.find(v =>
+          String(v.name || '').trim() === REQUIRED_VOICE_NAME &&
+          String(v.lang || '').toLowerCase().replace('_', '-') === REQUIRED_VOICE_LANG.toLowerCase()
+        ) || null;
+        return exactVoice;
       }
 
       function refreshVoices() {
-        if (!supported) return [];
-        const all = window.speechSynthesis.getVoices() || [];
-        spanishVoices = all
-          .filter(v => (v.lang || '').toLowerCase().startsWith('es'))
-          .sort((a, b) => scoreVoice(b) - scoreVoice(a));
-
-        // Si no hay voces marcadas como 'es', fallback a cualquiera para no silenciar
-        const pool = spanishVoices.length > 0 ? spanishVoices : all;
-        const females = pool.filter(v => isFemaleHint(v) && !isMaleHint(v));
-        const males = pool.filter(v => isMaleHint(v));
-
-        autoMap = {};
-        let fIdx = 0;
-        let mIdx = 0;
-        Object.keys(CHARACTERS).forEach((pid, i) => {
-          const ch = CHARACTERS[pid];
-          if (ch.gender === 'f' && females.length > 0) {
-            autoMap[pid] = females[fIdx % females.length];
-            fIdx++;
-          } else if (ch.gender === 'm' && males.length > 0) {
-            autoMap[pid] = males[mIdx % males.length];
-            mIdx++;
-          } else if (pool.length > 0) {
-            autoMap[pid] = pool[i % pool.length];
-          } else {
-            autoMap[pid] = null;
-          }
-        });
-        return spanishVoices;
+        const voice = findExactVoice();
+        return voice ? [voice] : [];
       }
 
       if (supported) {
@@ -2053,97 +2397,147 @@
           .trim();
       }
 
-      function getConfigFor(pid) {
+      // La voz es una sola, pero cada personaje habla con su tono y velocidad:
+      // los guardados en el progreso si existen, o sus valores automáticos.
+      function getSettings(pid) {
         const ch = CHARACTERS[pid] || CHARACTERS.end;
-        const pref = progress.voicePrefs[pid] || {};
-        let voice = null;
-        if (pref.voiceURI) {
-          voice = spanishVoices.find(v => v.voiceURI === pref.voiceURI) || null;
-        }
-        if (!voice) voice = autoMap[pid] || spanishVoices[0] || null;
+        const saved = (progress.voicePrefs && progress.voicePrefs[pid]) || {};
+        const pitch = typeof saved.pitch === 'number' && Number.isFinite(saved.pitch)
+          ? Math.max(0.5, Math.min(2.0, saved.pitch))
+          : ch.defaultPitch;
+        const rate = typeof saved.rate === 'number' && Number.isFinite(saved.rate)
+          ? Math.max(0.5, Math.min(1.5, saved.rate))
+          : ch.defaultRate;
         return {
-          voice,
-          pitch: typeof pref.pitch === 'number' ? pref.pitch : ch.defaultPitch,
-          rate: typeof pref.rate === 'number' ? pref.rate : ch.defaultRate
+          pitch,
+          rate,
+          isCustom: Math.abs(pitch - ch.defaultPitch) > 0.001 || Math.abs(rate - ch.defaultRate) > 0.001
+        };
+      }
+
+      function setSettings(pid, pitch, rate) {
+        if (!CHARACTERS[pid]) return;
+        if (!progress.voicePrefs || typeof progress.voicePrefs !== 'object') progress.voicePrefs = {};
+        progress.voicePrefs[pid] = {
+          pitch: Math.max(0.5, Math.min(2.0, Number(pitch))),
+          rate: Math.max(0.5, Math.min(1.5, Number(rate)))
+        };
+        saveProgress();
+      }
+
+      function resetSettings() {
+        progress.voicePrefs = {};
+        saveProgress();
+      }
+
+      function getConfigFor(pid) {
+        const settings = getSettings(pid);
+        return {
+          voice: findExactVoice(),
+          pitch: settings.pitch,
+          rate: settings.rate
         };
       }
 
       function setSpeakingUI(on) {
-        document.getElementById('topStopVoiceBtn').classList.toggle('speaking', on);
-        document.getElementById('topStopVoiceBtn').textContent = on ? '⏹️' : (progress.tts ? '🔊' : '🔇');
-        document.getElementById('lessonVoiceWave')?.classList.toggle('active', on);
-        document.getElementById('explorerVoiceWave')?.classList.toggle('active', on);
-        if (!on) {
-          document.querySelectorAll('.is-speaking').forEach(el => el.classList.remove('is-speaking'));
+        const topBtn = document.getElementById('topStopVoiceBtn');
+        if (topBtn) {
+          topBtn.classList.toggle('speaking', on);
+          topBtn.textContent = on ? '⏹️' : (progress.tts ? '🔊' : '🔇');
         }
+        ['lessonVoiceWave', 'explorerVoiceWave', 'shieldVoiceWave', 'strategyVoiceWave'].forEach(id => {
+          document.getElementById(id)?.classList.toggle('active', on);
+        });
+        if (!on) document.querySelectorAll('.is-speaking').forEach(el => el.classList.remove('is-speaking'));
+      }
+
+      function showMissingVoiceNotice() {
+        const notice = document.getElementById('voiceNotice');
+        const text = document.getElementById('voiceNoticeText');
+        if (!notice || !text) return;
+        text.textContent = 'La voz «Google español de Estados Unidos (es-US)» no está en este dispositivo. No usaré otra voz: lee el globo y mira cómo se mueve la boquita.';
+        notice.classList.add('show');
+        if (noticeTimer) clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => notice.classList.remove('show'), 8000);
+      }
+
+      function finishSpeaking() {
+        activeUtterance = null;
+        visualSpeaking = false;
+        if (visualTimer) { clearTimeout(visualTimer); visualTimer = null; }
+        setSpeakingUI(false);
       }
 
       function stop() {
         if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+        if (visualTimer) { clearTimeout(visualTimer); visualTimer = null; }
+        visualSpeaking = false;
+        activeUtterance = null;
         if (supported) {
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
-        activeUtterance = null;
-        onEndCallback = null;
         setSpeakingUI(false);
       }
 
       function speak(pid, rawText, opts = {}) {
         const { targetEl = null, force = false } = opts;
-        if (!supported) return;
         if (!progress.tts && !force) return;
         const text = cleanText(rawText);
         if (!text) return;
 
         stop();
-        if (spanishVoices.length === 0) refreshVoices();
-
         speakTimer = setTimeout(() => {
+          speakTimer = null;
           const cfg = getConfigFor(pid);
-          const utt = new SpeechSynthesisUtterance(text);
-          utt.lang = cfg.voice ? cfg.voice.lang : 'es-MX';
-          if (cfg.voice) utt.voice = cfg.voice;
-          utt.pitch = Math.max(0.4, Math.min(2.0, cfg.pitch));
-          utt.rate = Math.max(0.65, Math.min(1.6, cfg.rate));
-          utt.volume = 1;
-
-          activeUtterance = utt;
           setSpeakingUI(true);
           if (targetEl) targetEl.classList.add('is-speaking');
 
-          utt.onend = () => {
-            if (activeUtterance === utt) {
-              activeUtterance = null;
-              setSpeakingUI(false);
-              if (onEndCallback) onEndCallback();
-            }
-          };
-          utt.onerror = () => {
-            if (activeUtterance === utt) {
-              activeUtterance = null;
-              setSpeakingUI(false);
-            }
-          };
+          // Sin la voz exacta no se sustituye por ninguna otra: la boca se mueve
+          // durante el tiempo de lectura y se muestra un aviso amable.
+          if (!supported || !cfg.voice) {
+            visualSpeaking = true;
+            if (!noticeShown) { noticeShown = true; showMissingVoiceNotice(); }
+            const ms = Math.max(1800, Math.min(14000, (text.length * 72) / cfg.rate));
+            visualTimer = setTimeout(finishSpeaking, ms);
+            return;
+          }
 
+          const utt = new SpeechSynthesisUtterance(text);
+          utt.lang = REQUIRED_VOICE_LANG;
+          utt.voice = cfg.voice;
+          utt.pitch = Math.max(0.5, Math.min(2.0, cfg.pitch));
+          utt.rate = Math.max(0.5, Math.min(1.5, cfg.rate));
+          utt.volume = 1;
+          activeUtterance = utt;
+          utt.onend = () => { if (activeUtterance === utt) finishSpeaking(); };
+          utt.onerror = () => { if (activeUtterance === utt) finishSpeaking(); };
           try {
             window.speechSynthesis.speak(utt);
           } catch (e) {
-            setSpeakingUI(false);
+            finishSpeaking();
           }
         }, 55);
       }
 
       return {
         supported,
+        requiredVoiceName: REQUIRED_VOICE_NAME,
+        requiredVoiceLang: REQUIRED_VOICE_LANG,
         refreshVoices,
-        getSpanishVoices: () => spanishVoices,
+        getSpanishVoices: () => refreshVoices(),
+        hasExactVoice: () => !!findExactVoice(),
+        showMissingVoiceNotice,
+        getSettings,
+        setSettings,
+        resetSettings,
         getConfigFor,
         speak,
         stop,
-        isSpeaking: () => !!activeUtterance,
-        refreshButtonIcon: () => setSpeakingUI(!!activeUtterance)
+        isSpeaking: () => !!activeUtterance || visualSpeaking,
+        refreshButtonIcon: () => setSpeakingUI(!!activeUtterance || visualSpeaking)
       };
     })();
+
 
     /* =====================================================================
        4. DIBUJOS SVG ORIGINALES CON BOQUITA ANIMADA AL HABLAR
@@ -2280,6 +2674,30 @@
       </svg>`;
     }
 
+    // Carita del Profesor Búho con la misma boquita animada que las piezas
+    function getOwlSVG() {
+      return `<svg viewBox="0 0 100 100" aria-label="Profesor Búho">
+        <path d="M28 26 L22 10 L40 18 Z" fill="#7c5cd6" stroke="#3d2a6e" stroke-width="3.4" stroke-linejoin="round"/>
+        <path d="M72 26 L78 10 L60 18 Z" fill="#7c5cd6" stroke="#3d2a6e" stroke-width="3.4" stroke-linejoin="round"/>
+        <ellipse cx="50" cy="54" rx="31" ry="36" fill="#8c6dff" stroke="#3d2a6e" stroke-width="3.6"/>
+        <ellipse cx="50" cy="70" rx="18" ry="17" fill="#efe7ff"/>
+        <path d="M24 52 C15 60 16 74 24 80 C27 70 27 60 24 52 Z" fill="#7c5cd6" stroke="#3d2a6e" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M76 52 C85 60 84 74 76 80 C73 70 73 60 76 52 Z" fill="#7c5cd6" stroke="#3d2a6e" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="38" cy="42" r="12.5" fill="#fff" stroke="#3d2a6e" stroke-width="3"/>
+        <circle cx="62" cy="42" r="12.5" fill="#fff" stroke="#3d2a6e" stroke-width="3"/>
+        <line x1="50.5" y1="40" x2="49.5" y2="40" stroke="#3d2a6e" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="38" cy="43" r="4.6" fill="#2b1d4d"/>
+        <circle cx="62" cy="43" r="4.6" fill="#2b1d4d"/>
+        <circle cx="39.8" cy="41.2" r="1.6" fill="#fff"/>
+        <circle cx="63.8" cy="41.2" r="1.6" fill="#fff"/>
+        <circle cx="29" cy="56" r="3.4" fill="var(--cheek)" opacity="0.75"/>
+        <circle cx="71" cy="56" r="3.4" fill="var(--cheek)" opacity="0.75"/>
+        <path class="p-smile" d="M43 55 L57 55 L50 63 Z" fill="#ff8c42" stroke="#8a4a12" stroke-width="2.4" stroke-linejoin="round"/>
+        <ellipse class="talk-mouth" cx="50" cy="59" rx="5.4" ry="4.4" fill="#ff6b81" stroke="#8a4a12" stroke-width="2"/>
+        <path d="M40 90 L40 95 M46 90 L46 95 M54 90 L54 95 M60 90 L60 95" stroke="#ff8c42" stroke-width="3.4" stroke-linecap="round"/>
+      </svg>`;
+    }
+
     const PIECE_NAMES = { p: 'Peón', r: 'Torre', n: 'Caballo', b: 'Alfil', q: 'Dama', k: 'Rey' };
     const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
     const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -2375,6 +2793,49 @@
       const kp = findKing(board, color);
       if (!kp) return false;
       return isSquareAttacked(board, kp.r, kp.c, color === 'w' ? 'b' : 'w');
+    }
+
+
+    function getAttackers(board, targetSq, byColor) {
+      const { r: tr, c: tc } = typeof targetSq === 'string' ? fromCoord(targetSq) : targetSq;
+      const attackers = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const piece = board[r][c];
+          if (!piece || piece.color !== byColor || (r === tr && c === tc)) continue;
+          const dr = tr - r, dc = tc - c;
+          let attacks = false;
+          if (piece.type === 'p') {
+            const dir = byColor === 'w' ? -1 : 1;
+            attacks = dr === dir && Math.abs(dc) === 1;
+          } else if (piece.type === 'n') {
+            attacks = (Math.abs(dr) === 2 && Math.abs(dc) === 1) || (Math.abs(dr) === 1 && Math.abs(dc) === 2);
+          } else if (piece.type === 'k') {
+            attacks = Math.max(Math.abs(dr), Math.abs(dc)) === 1;
+          } else if (piece.type === 'r' || piece.type === 'b' || piece.type === 'q') {
+            const straight = dr === 0 || dc === 0;
+            const diagonal = Math.abs(dr) === Math.abs(dc);
+            if ((piece.type === 'r' && straight) || (piece.type === 'b' && diagonal) || (piece.type === 'q' && (straight || diagonal))) {
+              const stepR = Math.sign(dr), stepC = Math.sign(dc);
+              let nr = r + stepR, nc = c + stepC, clear = true;
+              while (nr !== tr || nc !== tc) {
+                if (board[nr][nc]) { clear = false; break; }
+                nr += stepR; nc += stepC;
+              }
+              attacks = clear;
+            }
+          }
+          if (attacks) attackers.push(toCoord(r, c));
+        }
+      }
+      return attackers;
+    }
+
+    function defenseArrows(board, targetSq, attackColor, defendColor) {
+      return [
+        ...getAttackers(board, targetSq, attackColor).map(from => ({ from, to: targetSq, color: '#ff4769' })),
+        ...getAttackers(board, targetSq, defendColor).map(from => ({ from, to: targetSq, color: '#22c58b' }))
+      ];
     }
 
     function getPseudoMoves(board, state, r, c) {
@@ -3118,7 +3579,128 @@
         hint: { from: 'f7', to: 'f8' },
         checkWin: (m, nb) => m.promo && isKingInCheck(nb, 'b'),
         winMsg: '¡Coronación triunfal! Tu nuevo campeón da jaque al Rey.'
+      },
+      {
+        id: 'pz7',
+        title: 'Horquilla de Relincho',
+        desc: 'Mueve tu Caballo a una casilla desde donde ataque a la Dama y a la Torre al mismo tiempo.',
+        board: { d4: 'wn', h1: 'wk', c7: 'bq', g7: 'br', e8: 'bk' },
+        turn: 'w', speaker: 'n',
+        hint: { from: 'd4', to: 'e6' },
+        checkWin: (m) => toCoord(m.toR, m.toC) === 'e6',
+        winMsg: '¡Horquilla! Desde e6 ataco a la Dama en c7 y a la Torre en g7. ¡El rival no puede salvar las dos!'
+      },
+      {
+        id: 'pz8',
+        title: 'Ataca la pieza clavada',
+        desc: 'El Caballo negro está clavado por Braulio contra su Rey. Agrega un atacante más con tu peón.',
+        board: { b5: 'wb', d4: 'wp', g1: 'wk', c6: 'bn', b7: 'bp', e8: 'bk' },
+        turn: 'w', speaker: 'b',
+        hint: { from: 'd4', to: 'd5' },
+        checkWin: (m) => toCoord(m.fromR, m.fromC) === 'd4' && toCoord(m.toR, m.toC) === 'd5',
+        winMsg: '¡Clavada aprovechada! Ahora el Caballo clavado recibe dos ataques y solo tiene un defensor.'
+      },
+      {
+        id: 'pz9',
+        title: 'Enfilada de Tora',
+        desc: 'Coloca tu Torre en la misma columna que la Dama negra, con el Rey escondido detrás de ella.',
+        board: { a1: 'wr', f2: 'wk', e5: 'bq', e8: 'bk' },
+        turn: 'w', speaker: 'r',
+        hint: { from: 'a1', to: 'e1' },
+        checkWin: (m) => toCoord(m.fromR, m.fromC) === 'a1' && toCoord(m.toR, m.toC) === 'e1',
+        winMsg: '¡Enfilada! Si la Dama se aparta, mi rayo llega hasta el Rey. Y tu Rey me protege en e1.'
+      },
+      {
+        id: 'pz10',
+        title: 'Ataque descubierto',
+        desc: 'Mueve a Relincho para descubrir el rayo diagonal de Braulio contra el Rey negro.',
+        board: { c4: 'wb', e6: 'wn', g1: 'wk', g8: 'bk' },
+        turn: 'w', speaker: 'b',
+        hint: { from: 'e6', to: 'f4' },
+        checkWin: (m, nb) => toCoord(m.fromR, m.fromC) === 'e6' && isKingInCheck(nb, 'b'),
+        winMsg: '¡Ataque descubierto! Relincho se apartó y mi diagonal dio jaque sin moverme.'
+      },
+      {
+        id: 'pz11',
+        title: 'Desvía a la defensora',
+        desc: 'La Dama negra defiende al Alfil de b6. Captúrala con tu Torre para desviarla de su trabajo.',
+        board: { d1: 'wr', a4: 'wn', h1: 'wk', d8: 'bq', b6: 'bb', e8: 'bk' },
+        turn: 'w', speaker: 'r',
+        hint: { from: 'd1', to: 'd8' },
+        checkWin: (m) => toCoord(m.fromR, m.fromC) === 'd1' && toCoord(m.toR, m.toC) === 'd8',
+        winMsg: '¡Desviación! La Dama ya no puede cuidar al Alfil de b6, y tu Caballo lo ataca.'
+      },
+      {
+        id: 'pz12',
+        title: 'Atrae al Rey',
+        desc: 'Captura el peón de h7 con la Dama para atraer al Rey negro a una casilla peligrosa.',
+        board: { d3: 'wq', g5: 'wn', g1: 'wk', h7: 'bp', f6: 'bn', g8: 'bk' },
+        turn: 'w', speaker: 'q',
+        hint: { from: 'd3', to: 'h7' },
+        checkWin: (m) => toCoord(m.fromR, m.fromC) === 'd3' && toCoord(m.toR, m.toC) === 'h7',
+        winMsg: '¡Atracción! El Rey o el Caballo tendrán que venir a h7, lejos de su escondite seguro.'
+      },
+      {
+        id: 'pz13',
+        title: 'Mate con apoyo',
+        desc: 'Da jaque mate con la Dama en g7. Tu Rey la protege de cerca.',
+        board: { g1: 'wq', f6: 'wk', h8: 'bk' },
+        turn: 'w', speaker: 'q',
+        hint: { from: 'g1', to: 'g7' },
+        checkWin: (m, nb, ns) => isKingInCheck(nb, 'b') && getAllLegalMoves(nb, ns, 'b').length === 0,
+        winMsg: '¡Jaque mate con apoyo! La Dama llegó protegida por el Rey y el rival no tiene escape.'
+      },
+      {
+        id: 'pz14',
+        title: 'Peón pasado protegido',
+        desc: 'Avanza tu peón pasado a e7. Tu Rey lo cuida para que nadie lo capture.',
+        board: { e6: 'wp', f6: 'wk', d8: 'bk' },
+        turn: 'w', speaker: 'p',
+        hint: { from: 'e6', to: 'e7' },
+        checkWin: (m, nb) => toCoord(m.fromR, m.fromC) === 'e6' && toCoord(m.toR, m.toC) === 'e7' && isKingInCheck(nb, 'b'),
+        winMsg: '¡Peón pasado y protegido! Doy jaque y estoy a un paso de coronarme.'
+      },
+      {
+        id: 'pz15',
+        title: 'Defiende y contraataca',
+        desc: 'La Dama negra ataca por la diagonal. Mueve a Braulio a c3: protege a Tora y ataca a la Dama.',
+        board: { a1: 'wr', b2: 'wb', g1: 'wk', e5: 'bq', g8: 'bk' },
+        turn: 'w', speaker: 'b',
+        hint: { from: 'b2', to: 'c3' },
+        checkWin: (m) => toCoord(m.fromR, m.fromC) === 'b2' && toCoord(m.toR, m.toC) === 'c3',
+        winMsg: '¡Defensa con contraataque! Protejo a Tora y obligo a la Dama negra a retirarse.'
+      },
+      {
+        id: 'pz16',
+        title: 'Agrega el defensor que falta',
+        desc: 'Tu peón de e4 tiene 2 atacantes y solo 1 defensor. Trae a Relincho para igualar la cuenta.',
+        board: { e4: 'wp', c2: 'wb', b1: 'wn', g1: 'wk', d5: 'bp', f6: 'bn', g8: 'bk' },
+        turn: 'w', speaker: 'n',
+        hint: { from: 'b1', to: 'c3' },
+        checkWin: (m) => toCoord(m.fromR, m.fromC) === 'b1' && toCoord(m.toR, m.toC) === 'c3',
+        winMsg: '¡Ahora sí! El peón de e4 tiene 2 defensores contra 2 atacantes. Capturarlo ya no conviene.'
+      },
+      {
+        id: 'pz17',
+        title: 'Sobreprotege el centro',
+        desc: 'El peón negro de d5 ya tiene 3 atacantes y 2 defensores. Agrega el cuarto atacante con tu Torre.',
+        board: { e4: 'wp', c3: 'wn', b3: 'wb', a1: 'wr', g1: 'wk', d5: 'bp', e6: 'bp', f6: 'bn', g8: 'bk' },
+        turn: 'w', speaker: 'r',
+        hint: { from: 'a1', to: 'd1' },
+        checkWin: (m) => toCoord(m.fromR, m.fromC) === 'a1' && toCoord(m.toR, m.toC) === 'd1',
+        winMsg: '¡Sobreprotección! Cuatro piezas miran a d5 contra solo dos defensores: ganas el intercambio.'
+      },
+      {
+        id: 'pz18',
+        title: 'No captures la protegida',
+        desc: 'Hay dos peones negros: uno está protegido y el otro no. Captura solo el que está sin escudo.',
+        board: { d1: 'wq', g1: 'wk', d5: 'bp', e6: 'bp', h5: 'bp', g8: 'bk' },
+        turn: 'w', speaker: 'q',
+        hint: { from: 'd1', to: 'h5' },
+        checkWin: (m) => toCoord(m.fromR, m.fromC) === 'd1' && toCoord(m.toR, m.toC) === 'h5',
+        winMsg: '¡Muy listo! El peón de d5 estaba protegido por el de e6; el de h5 no tenía defensor.'
       }
+
     ];
 
     const BADGES = [
@@ -3131,7 +3713,11 @@
       { id: 'b_end', emoji: '⚡', title: 'Alumno del Búho', desc: 'Aprende Jaque, Mate y Ahogado.', check: () => progress.completedLessons.includes('end') },
       { id: 'b_map', emoji: '🗺️', title: 'Cartógrafo Real', desc: 'Acierta una casilla en el Explorador.', check: () => progress.boardExplorerDone },
       { id: 'b_pz3', emoji: '⭐', title: 'Mente Brillante', desc: 'Resuelve 3 Retos Mágicos.', check: () => progress.completedPuzzles.length >= 3 },
-      { id: 'b_pz6', emoji: '🌟', title: 'Héroe de Retos', desc: '¡Resuelve los 6 Retos Mágicos!', check: () => progress.completedPuzzles.length >= 6 },
+      { id: 'b_pz6', emoji: '🌟', title: 'Héroe de Retos', desc: 'Resuelve 6 Retos Mágicos.', check: () => progress.completedPuzzles.length >= 6 },
+      { id: 'b_shield', emoji: '🛡️', title: 'Guardián del Escudo', desc: 'Completa El Escudo del Reino protegiendo un punto con 3 piezas.', check: () => progress.shieldDone },
+      { id: 'b_strategy', emoji: '🧠', title: 'Mente Estratega', desc: 'Explora 10 tarjetas de Trucos y Estrategias.', check: () => progress.strategiesViewed.length >= 10 },
+      { id: 'b_pz12', emoji: '⚔️', title: 'Cazador de Tácticas', desc: 'Resuelve 12 Retos Mágicos.', check: () => progress.completedPuzzles.length >= 12 },
+      { id: 'b_pz18', emoji: '👑', title: 'Campeón del Reino', desc: '¡Resuelve los 18 Retos Mágicos!', check: () => progress.completedPuzzles.length >= 18 },
       { id: 'b_win', emoji: '🎉', title: 'Primera Victoria', desc: 'Gana una partida real.', check: () => progress.gamesWon >= 1 }
     ];
 
@@ -3185,7 +3771,7 @@
     function renderBoard(boardEl, board, opts = {}) {
       const {
         selected = null, legalMoves = [], lastMove = null, checkSq = null,
-        hintSquares = [], stars = [], dangerSquares = [],
+        hintSquares = [], stars = [], dangerSquares = [], guardSquares = [],
         explorerHi = () => false, explorerCenter = false, justMovedSq = null,
         showHints = progress.hints, onClick = () => {}
       } = opts;
@@ -3206,6 +3792,7 @@
           if (checkSq && checkSq.r === r && checkSq.c === c) sq.classList.add('in-check');
           if (hintSquares.includes(coord)) sq.classList.add('hint-sq');
           if (dangerSquares.includes(coord)) sq.classList.add('danger-sq');
+          if (guardSquares.includes(coord)) sq.classList.add('guard-target');
           if (explorerHi(r, c)) sq.classList.add('explorer-hi');
           if (explorerCenter && r >= 3 && r <= 4 && c >= 3 && c <= 4) sq.classList.add('explorer-center');
           if (justMovedSq && justMovedSq.r === r && justMovedSq.c === c) sq.classList.add('just-moved');
@@ -3319,84 +3906,136 @@
     }
     document.getElementById('winOkBtn').onclick = () => document.getElementById('winModal').classList.remove('open');
 
-    /* Modal Selector de Voces */
-    function openVoicesModal() {
-      const voices = VoiceEngine.refreshVoices();
-      const infoText = document.getElementById('voicesInfoText');
-      if (!VoiceEngine.supported) {
-        infoText.innerHTML = 'Este navegador no incluye síntesis de voz. Prueba abrir el archivo en <strong>Microsoft Edge</strong> o <strong>Google Chrome</strong>.';
-      } else if (voices.length === 0) {
-        infoText.innerHTML = 'Aún no se detectaron voces en español. El navegador usará su voz por defecto y cambiará el tono y la velocidad para diferenciar a cada pieza.';
-      } else {
-        infoText.innerHTML = `Se encontraron <strong>${voices.length} voces en español</strong> en tu dispositivo. Puedes asignar una distinta a cada pieza y probarla. <em>Tip: Microsoft Edge y Chrome suelen ofrecer las voces más naturales.</em>`;
-      }
+    // Muestra en la Escuela el tono y la velocidad actuales del personaje
+    function refreshLessonVoiceChip() {
+      const chip = document.getElementById('lessonVoiceChip');
+      if (!chip || typeof LESSONS === 'undefined' || typeof curLessonIdx === 'undefined') return;
+      const lesson = LESSONS[curLessonIdx];
+      if (!lesson) return;
+      const s = VoiceEngine.getSettings(lesson.id);
+      chip.textContent = `🎙️ Tono ${s.pitch.toFixed(2)} · Velocidad ${s.rate.toFixed(2)}`;
+    }
 
+    /* Modal «Voces de cada pieza»: una sola voz, tono y velocidad por personaje */
+    const VOICE_CARD_ORDER = ['p', 'n', 'b', 'r', 'q', 'k', 'end'];
+
+    function pitchWord(v) {
+      if (v < 0.8) return 'muy grave';
+      if (v < 0.95) return 'grave';
+      if (v <= 1.1) return 'normal';
+      if (v <= 1.4) return 'agudo';
+      return 'muy agudo';
+    }
+
+    function rateWord(v) {
+      if (v < 0.8) return 'muy lenta';
+      if (v < 0.95) return 'lenta';
+      if (v <= 1.05) return 'normal';
+      if (v <= 1.25) return 'rápida';
+      return 'muy rápida';
+    }
+
+    function renderVoiceCards() {
       const container = document.getElementById('voicesListContainer');
       container.innerHTML = '';
-
-      Object.keys(CHARACTERS).forEach(pid => {
+      VOICE_CARD_ORDER.forEach(pid => {
         const ch = CHARACTERS[pid];
-        const cfg = VoiceEngine.getConfigFor(pid);
-        const pref = progress.voicePrefs[pid] || {};
+        const settings = VoiceEngine.getSettings(pid);
         const row = document.createElement('div');
         row.className = 'voice-row';
-
-        const icon = pid === 'end' ? `<div style="font-size:2rem; width:42px; text-align:center;">🦉</div>` : getPieceSVG(pid, 'w');
-        const options = `<option value="">Automática (${cfg.voice ? cfg.voice.name : 'Predeterminada'})</option>` +
-          voices.map(v => `<option value="${v.voiceURI}" ${pref.voiceURI === v.voiceURI ? 'selected' : ''}>${v.name} (${v.lang})</option>`).join('');
-
+        row.dataset.voiceCard = pid;
         row.innerHTML = `
           <div class="voice-row-head">
-            <div class="voice-row-piece">${icon}<div><div>${ch.name}</div><div class="muted" style="font-size:0.78rem;">${ch.voiceDesc}</div></div></div>
-            <button class="btn-talk" data-test="${pid}">▶️ Probar</button>
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <div class="voice-face" title="¡Tócame para escucharme!">${pid === 'end' ? getOwlSVG() : getPieceSVG(pid, 'w')}</div>
+              <div style="min-width:0;">
+                <div class="voice-name">${ch.name}</div>
+                <div class="muted voice-desc">${ch.voiceDesc}</div>
+                <span class="voice-custom-tag${settings.isCustom ? ' custom' : ''}">${settings.isCustom ? '🎚️ A tu gusto' : '✨ Automático'}</span>
+              </div>
+            </div>
+            <button class="btn-talk" data-voice-test="${pid}">▶️ Probar</button>
           </div>
-          <select class="voice-select" data-sel="${pid}">${options}</select>
-          <div class="voice-sliders">
-            <label>Tono: <span data-pv="${pid}">${cfg.pitch.toFixed(2)}</span>
-              <input type="range" min="0.5" max="1.8" step="0.04" value="${cfg.pitch}" data-pitch="${pid}" />
+          <div class="voice-slider-row">
+            <label class="voice-slider-label" for="voicePitch-${pid}">
+              <span>🎵 Tono</span>
+              <span class="voice-value-badge" data-pitch-value>${settings.pitch.toFixed(2)} · ${pitchWord(settings.pitch)}</span>
             </label>
-            <label>Velocidad: <span data-rv="${pid}">${cfg.rate.toFixed(2)}</span>
-              <input type="range" min="0.7" max="1.45" step="0.03" value="${cfg.rate}" data-rate="${pid}" />
+            <input class="voice-slider pitch" id="voicePitch-${pid}" type="range" min="0.5" max="2" step="0.01"
+              value="${settings.pitch}" aria-label="Tono de ${ch.name}: grave a la izquierda, agudo a la derecha">
+            <div class="voice-slider-ends"><span>🐻 Grave</span><span>🐥 Agudo</span></div>
+          </div>
+          <div class="voice-slider-row">
+            <label class="voice-slider-label" for="voiceRate-${pid}">
+              <span>🐢 Velocidad 🐇</span>
+              <span class="voice-value-badge" data-rate-value>${settings.rate.toFixed(2)} · ${rateWord(settings.rate)}</span>
             </label>
+            <input class="voice-slider rate" id="voiceRate-${pid}" type="range" min="0.5" max="1.5" step="0.01"
+              value="${settings.rate}" aria-label="Velocidad de ${ch.name}: lenta a la izquierda, rápida a la derecha">
+            <div class="voice-slider-ends"><span>🐢 Lenta</span><span>🐇 Rápida</span></div>
           </div>
         `;
 
-        row.querySelector(`[data-sel="${pid}"]`).onchange = (e) => {
-          progress.voicePrefs[pid] = { ...(progress.voicePrefs[pid] || {}), voiceURI: e.target.value };
-          saveProgress();
-        };
-        row.querySelector(`[data-pitch="${pid}"]`).oninput = (e) => {
-          const val = parseFloat(e.target.value);
-          row.querySelector(`[data-pv="${pid}"]`).textContent = val.toFixed(2);
-          progress.voicePrefs[pid] = { ...(progress.voicePrefs[pid] || {}), pitch: val };
-          saveProgress();
-        };
-        row.querySelector(`[data-rate="${pid}"]`).oninput = (e) => {
-          const val = parseFloat(e.target.value);
-          row.querySelector(`[data-rv="${pid}"]`).textContent = val.toFixed(2);
-          progress.voicePrefs[pid] = { ...(progress.voicePrefs[pid] || {}), rate: val };
-          saveProgress();
-        };
-        row.querySelector(`[data-test="${pid}"]`).onclick = () => {
-          VoiceEngine.speak(pid, ch.greet, { targetEl: row.querySelector('.voice-row-piece'), force: true });
-        };
+        const face = row.querySelector('.voice-face');
+        const pitchInput = row.querySelector('.voice-slider.pitch');
+        const rateInput = row.querySelector('.voice-slider.rate');
+        const pitchBadge = row.querySelector('[data-pitch-value]');
+        const rateBadge = row.querySelector('[data-rate-value]');
+        const tag = row.querySelector('.voice-custom-tag');
+
+        function applyFromSliders() {
+          const pitch = parseFloat(pitchInput.value);
+          const rate = parseFloat(rateInput.value);
+          VoiceEngine.setSettings(pid, pitch, rate);
+          pitchBadge.textContent = `${pitch.toFixed(2)} · ${pitchWord(pitch)}`;
+          rateBadge.textContent = `${rate.toFixed(2)} · ${rateWord(rate)}`;
+          const now = VoiceEngine.getSettings(pid);
+          tag.textContent = now.isCustom ? '🎚️ A tu gusto' : '✨ Automático';
+          tag.classList.toggle('custom', now.isCustom);
+          refreshLessonVoiceChip();
+        }
+        pitchInput.addEventListener('input', applyFromSliders);
+        rateInput.addEventListener('input', applyFromSliders);
+
+        function testVoice() {
+          VoiceEngine.speak(pid, ch.testPhrase, { targetEl: face, force: true });
+        }
+        row.querySelector('[data-voice-test]').onclick = testVoice;
+        face.onclick = testVoice;
 
         container.appendChild(row);
       });
+    }
 
+    function openVoicesModal() {
+      const hasVoice = VoiceEngine.hasExactVoice();
+      const infoText = document.getElementById('voicesInfoText');
+      infoText.innerHTML = hasVoice
+        ? 'Todas las piezas usan solamente la voz <strong>Google español de Estados Unidos (es-US)</strong>, pero cada personaje tiene su propio <strong>tono</strong> y su propia <strong>velocidad</strong>. Mueve los deslizadores y toca «▶️ Probar» para escucharlo.'
+        : 'La voz <strong>Google español de Estados Unidos (es-US)</strong> no está en este dispositivo y no se sustituirá por otra. Igual puedes mover los deslizadores: tus tonos y velocidades se guardan, y las boquitas se mueven al probar.';
+      renderVoiceCards();
       document.getElementById('voicesModal').classList.add('open');
+    }
+
+    function closeVoicesModal() {
+      VoiceEngine.stop();
+      document.getElementById('voicesModal').classList.remove('open');
+      refreshLessonVoiceChip();
     }
 
     document.getElementById('openVoicesBtn').onclick = () => { closeMenu(); openVoicesModal(); };
     document.getElementById('lessonOpenVoicesBtn').onclick = openVoicesModal;
-    document.getElementById('voicesCloseBtn').onclick = () => { VoiceEngine.stop(); document.getElementById('voicesModal').classList.remove('open'); };
-    document.getElementById('voicesDoneBtn').onclick = () => { VoiceEngine.stop(); document.getElementById('voicesModal').classList.remove('open'); };
-    document.getElementById('voicesAutoBtn').onclick = () => {
-      progress.voicePrefs = {};
-      saveProgress();
-      openVoicesModal();
+    document.getElementById('voicesCloseBtn').onclick = closeVoicesModal;
+    document.getElementById('voicesDoneBtn').onclick = closeVoicesModal;
+    document.getElementById('voicesAutoBtn').onclick = () => VoiceEngine.stop();
+    document.getElementById('voicesResetBtn').onclick = () => {
+      VoiceEngine.stop();
+      VoiceEngine.resetSettings();
+      renderVoiceCards();
+      refreshLessonVoiceChip();
       Sound.star();
     };
+    document.getElementById('voiceNoticeClose').onclick = () => document.getElementById('voiceNotice').classList.remove('show');
 
     /* =====================================================================
        11. MINIMENÚ, AJUSTES Y NAVEGACIÓN
@@ -3432,6 +4071,8 @@
       document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === name));
       Sound.select();
       if (name === 'lessons') renderLesson(true);
+      if (name === 'shield') renderShield(true);
+      if (name === 'strategies') renderStrategies(true);
       if (name === 'board') renderExplorer();
       if (name === 'puzzles') renderPuzzle(true);
       if (name === 'play') renderPlay();
@@ -3482,14 +4123,15 @@
       openConfirm('🔁', '¿Reiniciar tu aventura?', 'Se borrarán tus estrellas, lecciones completadas y medallas para volver a empezar.', () => {
         progress.stars = 0; progress.completedLessons = []; progress.completedPuzzles = [];
         progress.gamesWon = 0; progress.boardExplorerDone = false;
-        saveProgress(); renderLesson(); renderPuzzle(); renderBadges(); Sound.move();
+        progress.shieldSteps = []; progress.shieldDone = false; progress.strategiesViewed = [];
+        saveProgress(); renderLesson(); renderShield(false); renderStrategies(false); renderPuzzle(); renderBadges(); Sound.move();
       });
     };
 
     function updateHeaderAndHomeProgress() {
       document.getElementById('topStars').textContent = progress.stars;
-      const doneCount = progress.completedLessons.length + progress.completedPuzzles.length;
-      const total = LESSONS.length + PUZZLES.length;
+      const doneCount = progress.completedLessons.length + progress.completedPuzzles.length + (progress.shieldDone ? 1 : 0);
+      const total = LESSONS.length + PUZZLES.length + 1;
       document.getElementById('homeProgressText').textContent = `${doneCount} / ${total} completados`;
       document.getElementById('homeProgressBar').style.width = `${Math.round((doneCount / total) * 100)}%`;
     }
@@ -3568,7 +4210,7 @@
       document.getElementById('qaPieceName').textContent = ch.name;
       document.getElementById('lessonMetaChips').innerHTML = `
         <span class="chip">${lesson.emoji} ${lesson.value}</span>
-        <span class="chip purple">🎙️ ${ch.voiceDesc}</span>
+        <span class="chip purple" id="lessonVoiceChip" title="${ch.voiceDesc}">🎙️ Tono ${VoiceEngine.getSettings(lesson.id).pitch.toFixed(2)} · Velocidad ${VoiceEngine.getSettings(lesson.id).rate.toFixed(2)}</span>
         ${progress.completedLessons.includes(lesson.id) ? '<span class="chip green">✅ Completada</span>' : ''}
       `;
 
@@ -3851,6 +4493,580 @@
       });
       renderArrows(document.getElementById('explorerArrows'), []);
     }
+
+
+    /* =====================================================================
+       13B. EL ESCUDO DEL REINO: PROTEGER CON TUS PROPIAS PIEZAS
+    ====================================================================== */
+    const SHIELD_STEPS = [
+      {
+        id: 'shield1', label: '1. Punto protegido', title: '¿Qué es un punto protegido?', speaker: 'q',
+        banner: '🛡️ Un amigo cuida la casilla', type: 'demo', target: 'e4', attackColor: 'b', defendColor: 'w',
+        board: { e4: 'wp', d2: 'wn', c2: 'wb', g1: 'wk', d5: 'bp', f6: 'bn', g8: 'bk' },
+        coach: 'Mira el peón blanco de <strong>e4</strong>. Lo atacan dos piezas negras, pero también lo protegen <strong>Relincho desde d2</strong> y <strong>Braulio desde c2</strong>. Una pieza está protegida cuando un amigo puede recapturar si la atrapan.',
+        question: { text: '❓ ¿Qué significa que e4 está protegido?', options: ['Que nadie puede mirarlo', 'Que amigos blancos cuidan esa casilla', 'Que el peón ya no se mueve'], answer: 1, completes: true,
+          ok: '¡Exacto! Proteger es cuidar una casilla entre amigos.', no: 'Casi. Fíjate en las flechas verdes: son amigos cuidando e4.' }
+      },
+      {
+        id: 'shield2', label: '2. Cuenta antes', title: 'Cuenta atacantes y defensores', speaker: 'b',
+        banner: '🔢 Antes de capturar, ¡cuenta!', type: 'demo', target: 'd5', attackColor: 'w', defendColor: 'b',
+        board: { e4: 'wp', c3: 'wn', b3: 'wb', g1: 'wk', d5: 'bp', e6: 'bp', f6: 'bn', d8: 'bq', g8: 'bk' },
+        coach: 'El punto <strong>d5</strong> está muy peleado. Las flechas verdes son atacantes blancos y las rojas son defensores negros. Antes de capturar, un campeón siempre pregunta: <strong>¿cuántos atacan y cuántos defienden?</strong>',
+        question: { text: '❓ ¿Cuántas piezas blancas atacan d5?', options: ['2 atacantes', '3 atacantes', '4 atacantes'], answer: 1, completes: true,
+          ok: '¡Muy bien! Hay 3 atacantes y también 3 defensores: está empatado.', no: 'Cuenta las flechas verdes una por una: peón, caballo y alfil.' }
+      },
+      {
+        id: 'shield3', label: '3. Captura mala', title: 'Capturar una protegida sale mal', speaker: 'q',
+        banner: '⚠️ Prueba capturar con la Dama', type: 'captureQueen', target: 'd5', attackColor: 'w', defendColor: 'b',
+        board: { d1: 'wq', g1: 'wk', d5: 'bp', e6: 'bp', f6: 'bn', g8: 'bk' },
+        coach: 'El peón negro de <strong>d5</strong> parece gratis, pero tiene <strong>dos defensores</strong>. Toca a la Reina Clara en d1 y captura en d5 para ver qué pasa cuando solo hay un atacante.',
+        question: { text: '❓ ¿Conviene capturar d5 solo con la Dama?', options: ['Sí, es gratis', 'No, está protegido dos veces', 'Solo si cierro los ojos'], answer: 1,
+          ok: '¡Eso es! Aun así, pruébalo en el tablero para ver el intercambio.', no: 'Mira las flechas rojas: dos piezas negras cuidan d5.' }
+      },
+      {
+        id: 'shield4', label: '4. Un defensor más', title: 'Agregar un defensor cambia todo', speaker: 'n',
+        banner: '🐴 Trae a Relincho a c3', type: 'addDefender', target: 'e4', attackColor: 'b', defendColor: 'w',
+        board: { e4: 'wp', c2: 'wb', b1: 'wn', g1: 'wk', d5: 'bp', f6: 'bn', g8: 'bk' },
+        coach: 'Ahora el peón de <strong>e4</strong> tiene 2 atacantes y solo 1 defensor. Mueve a <strong>Relincho de b1 a c3</strong>. Al agregar un defensor más, capturar ese peón ya no le conviene al rival.',
+        question: { text: '❓ ¿Qué logra el defensor extra?', options: ['Iguala la cuenta y frena el ataque', 'Hace desaparecer el tablero', 'Convierte el peón en Rey'], answer: 0,
+          ok: '¡Perfecto! Ahora mueve a Relincho a c3.', no: 'Piensa en la cuenta: pasará de 2 contra 1 a 2 contra 2.' }
+      },
+      {
+        id: 'shield5', label: '5. Sobreproteger', title: 'Sobreprotege un punto clave', speaker: 'r',
+        banner: '⭐ Cuatro atacantes contra dos', type: 'sequence', target: 'd5', attackColor: 'w', defendColor: 'b',
+        board: { e4: 'wp', c3: 'wn', b3: 'wb', d1: 'wr', g1: 'wk', d5: 'bp', e6: 'bp', f6: 'bn', g8: 'bk' },
+        coach: 'Esto es <strong>sobreproteger un punto</strong>: peón, caballo, alfil y torre miran a <strong>d5</strong>. Son 4 atacantes contra 2 defensores. Pulsa el botón y mira cómo, captura tras captura, las blancas ganan el ataque.',
+        actionLabel: '▶️ Ver el intercambio',
+        sequence: [
+          { from: 'e4', to: 'd5', text: 'Primero captura el peón, la pieza más barata.' },
+          { from: 'e6', to: 'd5', text: 'Las negras recapturan con su peón defensor.' },
+          { from: 'c3', to: 'd5', text: 'Relincho captura otra vez: todavía quedan atacantes.' },
+          { from: 'f6', to: 'd5', text: 'El caballo negro usa el último defensor.' },
+          { from: 'b3', to: 'd5', text: '¡Y Braulio captura al final! Cuatro contra dos ganó el punto.' }
+        ],
+        question: { text: '❓ ¿Por qué ganan las blancas en d5?', options: ['Porque tienen más atacantes que defensores', 'Porque mueven dos veces', 'Porque el peón es invisible'], answer: 0,
+          ok: '¡Exacto! Más piezas cuidando el mismo punto ganan el intercambio.', no: 'Compara el contador: 4 atacantes contra 2 defensores.' }
+      },
+      {
+        id: 'shield6', label: '6. Cadena amiga', title: 'Cadena de protección', speaker: 'p',
+        banner: '🤝 Los peones se cuidan en fila', type: 'demo', target: 'e5', attackColor: 'b', defendColor: 'w',
+        board: { b2: 'wp', c3: 'wp', d4: 'wp', e5: 'wp', f3: 'wn', g1: 'wk', f7: 'bn', g7: 'bb', g8: 'bk' },
+        coach: 'Los peones forman una <strong>cadena de amigos</strong>: b2 cuida c3, c3 cuida d4 y d4 cuida e5. Relincho también protege e5. Cuando tus piezas se protegen unas a otras, tu equipo se vuelve una muralla.',
+        question: { text: '❓ ¿Quién protege directamente al peón de e5?', options: ['El peón de d4 y Relincho', 'Nadie', 'El Rey negro'], answer: 0, completes: true,
+          ok: '¡Muy bien! La cadena llega hasta e5.', no: 'Sigue las flechas verdes que llegan a e5.' }
+      },
+      {
+        id: 'shield7', label: '7. Rey seguro', title: 'El escudo del Rey', speaker: 'k',
+        banner: '👑 Peones como muralla', type: 'demo', target: 'f2', attackColor: 'b', defendColor: 'w',
+        board: { g1: 'wk', f1: 'wr', f2: 'wp', g2: 'wp', h2: 'wp', d1: 'wq', h4: 'bq', g8: 'bk' },
+        coach: 'Después del enroque, los peones de <strong>f2, g2 y h2</strong> son mi muralla. La Dama negra mira a f2, pero yo y Tora lo protegemos. ¡No muevas los peones de tu Rey sin una buena razón!',
+        question: { text: '❓ ¿Para qué sirve la muralla de peones?', options: ['Para adornar', 'Para proteger al Rey tras el enroque', 'Para esconder la Dama'], answer: 1, completes: true,
+          ok: '¡Exacto! Un Rey seguro deja que todo el equipo ataque tranquilo.', no: 'Mira dónde está el Rey blanco: detrás de sus peones.' }
+      },
+      {
+        id: 'shield8', label: '8. Reto final', title: 'Reto: protege con 3 piezas', speaker: 'q',
+        banner: '🏆 Lleva el contador a 3 defensores', type: 'final', target: 'e4', attackColor: 'b', defendColor: 'w',
+        board: { e4: 'wp', c2: 'wb', b1: 'wn', f2: 'wp', d1: 'wq', g1: 'wk', d5: 'bp', f6: 'bn', g8: 'bk' },
+        coach: '¡Reto final! El peón de <strong>e4</strong> solo tiene 1 defensor y 2 atacantes. Mueve tus piezas blancas hasta protegerlo con <strong>3 piezas</strong>. Una idea: Relincho a c3 y el peón de f2 a f3.',
+        question: { text: '❓ ¿Cuántos defensores necesitas reunir?', options: ['1 defensor', '2 defensores', '3 defensores'], answer: 2,
+          ok: '¡A lograrlo en el tablero!', no: 'El reto pide proteger e4 con 3 piezas.' }
+      }
+    ];
+
+    let curShieldIdx = 0;
+    let shieldState = null;
+    let shieldToken = 0;
+
+    function speakShield(text, force = false) {
+      const step = SHIELD_STEPS[curShieldIdx];
+      VoiceEngine.speak(step.speaker, text, { targetEl: document.getElementById('shieldHeroPiece'), force });
+    }
+
+    function markShieldStep(step, bonus = 0) {
+      let changed = false;
+      if (!progress.shieldSteps.includes(step.id)) {
+        progress.shieldSteps.push(step.id);
+        progress.stars += 1 + bonus;
+        changed = true;
+      }
+      if (step.id === 'shield8' && !progress.shieldDone) {
+        progress.shieldDone = true;
+        changed = true;
+      }
+      if (changed) saveProgress();
+      return changed;
+    }
+
+    function initShieldStep(shouldSpeak = true) {
+      shieldToken++;
+      const step = SHIELD_STEPS[curShieldIdx];
+      shieldState = {
+        board: buildBoardFromMap(step.board),
+        state: { turn: 'w', castling: { wK: false, wQ: false, bK: false, bQ: false }, enPassant: null, halfMoveClock: 0 },
+        selected: null, lastMove: null, justMovedSq: null,
+        completed: progress.shieldSteps.includes(step.id),
+        bubbleHtml: step.coach, bubbleClass: '', running: false, answered: false
+      };
+      renderShield(shouldSpeak);
+    }
+
+    function renderShieldPicker() {
+      const el = document.getElementById('shieldStepPicker');
+      el.innerHTML = '';
+      SHIELD_STEPS.forEach((step, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `piece-tab${idx === curShieldIdx ? ' active' : ''}`;
+        const done = progress.shieldSteps.includes(step.id);
+        btn.innerHTML = `${done ? '<span class="done-tag">✓</span>' : ''}<span style="font-size:1.65rem; line-height:44px;">${['🛡️','🔢','⚠️','🐴','⭐','🤝','👑','🏆'][idx]}</span><span>${step.label}</span>`;
+        btn.onclick = () => { curShieldIdx = idx; Sound.select(); initShieldStep(true); };
+        el.appendChild(btn);
+      });
+    }
+
+    function renderShield(autoTalk = false) {
+      if (!shieldState) return;
+      renderShieldPicker();
+      const step = SHIELD_STEPS[curShieldIdx];
+      const attackers = getAttackers(shieldState.board, step.target, step.attackColor);
+      const defenders = getAttackers(shieldState.board, step.target, step.defendColor);
+      const hero = document.getElementById('shieldHeroPiece');
+      hero.innerHTML = getPieceSVG(step.speaker, 'w');
+      hero.onclick = () => speakShield(shieldState.bubbleHtml, true);
+
+      document.getElementById('shieldProgressChip').textContent = `${progress.shieldSteps.length} / ${SHIELD_STEPS.length} pasos`;
+      document.getElementById('shieldBanner').textContent = step.banner;
+      document.getElementById('shieldStepCounter').textContent = `Paso ${curShieldIdx + 1}/${SHIELD_STEPS.length}`;
+      document.getElementById('shieldAttackers').textContent = attackers.length;
+      document.getElementById('shieldDefenders').textContent = defenders.length;
+      document.getElementById('shieldTargetLabel').textContent = `punto ${step.target}`;
+      document.getElementById('shieldStepTitle').textContent = step.title;
+      document.getElementById('shieldCoach').className = `coach-bubble ${shieldState.bubbleClass || 'purple'}`;
+      document.getElementById('shieldCoachEmoji').textContent = shieldState.bubbleClass === 'success' ? '🎉' : '🛡️';
+      document.getElementById('shieldCoachText').innerHTML = shieldState.bubbleHtml;
+
+      const qBox = document.getElementById('shieldQuestionBox');
+      if (step.question) {
+        qBox.classList.add('show');
+        document.getElementById('shieldQuestionText').textContent = step.question.text;
+        const grid = document.getElementById('shieldQuestionGrid');
+        grid.innerHTML = '';
+        step.question.options.forEach((option, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'qa-btn';
+          btn.textContent = option;
+          btn.onclick = () => answerShieldQuestion(idx);
+          grid.appendChild(btn);
+        });
+      } else qBox.classList.remove('show');
+
+      const actionBtn = document.getElementById('shieldActionBtn');
+      if (step.type === 'sequence') {
+        actionBtn.style.display = 'inline-flex';
+        actionBtn.textContent = shieldState.completed ? '↻ Ver intercambio otra vez' : step.actionLabel;
+        actionBtn.disabled = shieldState.running;
+      } else if (step.type === 'demo') {
+        actionBtn.style.display = 'inline-flex';
+        actionBtn.textContent = '▶️ Animar flechas';
+        actionBtn.disabled = shieldState.running;
+      } else actionBtn.style.display = 'none';
+
+      document.getElementById('shieldPrevBtn').disabled = curShieldIdx === 0;
+      document.getElementById('shieldNextBtn').textContent = curShieldIdx < SHIELD_STEPS.length - 1 ? 'Siguiente paso ➡️' : '🧠 Ver estrategias';
+
+      const legalMoves = shieldState.selected
+        ? getLegalMoves(shieldState.board, shieldState.state, shieldState.selected.r, shieldState.selected.c) : [];
+      renderBoard(document.getElementById('shieldBoard'), shieldState.board, {
+        selected: shieldState.selected, legalMoves, lastMove: shieldState.lastMove,
+        justMovedSq: shieldState.justMovedSq, guardSquares: [step.target],
+        showHints: true, onClick: handleShieldClick
+      });
+      renderArrows(document.getElementById('shieldArrows'),
+        defenseArrows(shieldState.board, step.target, step.attackColor, step.defendColor));
+
+      if (autoTalk && progress.autoSpeak) speakShield(shieldState.bubbleHtml, false);
+    }
+
+    function answerShieldQuestion(idx) {
+      const step = SHIELD_STEPS[curShieldIdx];
+      const q = step.question;
+      if (!q) return;
+      if (idx === q.answer) {
+        shieldState.bubbleHtml = `<strong>¡Correcto!</strong> ${q.ok}`;
+        shieldState.bubbleClass = 'success';
+        Sound.star();
+        if (q.completes && !shieldState.completed) {
+          shieldState.completed = true;
+          markShieldStep(step);
+          launchConfetti(45);
+        }
+        speakShield(q.ok, true);
+      } else {
+        shieldState.bubbleHtml = `<strong>Casi.</strong> ${q.no}`;
+        shieldState.bubbleClass = 'warn';
+        Sound.error();
+        speakShield(q.no, true);
+      }
+      renderShield(false);
+    }
+
+    function completeShieldStep(message, bonus = 0) {
+      const step = SHIELD_STEPS[curShieldIdx];
+      const first = !shieldState.completed;
+      shieldState.completed = true;
+      shieldState.bubbleHtml = `<strong>¡Genial!</strong> ${message}`;
+      shieldState.bubbleClass = 'success';
+      Sound.win();
+      launchConfetti(step.id === 'shield8' ? 100 : 60);
+      markShieldStep(step, bonus);
+      speakShield(message, false);
+      renderShield(false);
+      if (step.id === 'shield8' && first) {
+        openWinModal('🛡️', '¡Guardián del Escudo!', 'Protegiste el punto con 3 piezas y completaste El Escudo del Reino. ¡Ganaste la medalla Guardián del Escudo!');
+      }
+    }
+
+    function applyShieldMove(move) {
+      const { board: nb, captured } = applyMoveRaw(shieldState.board, move, 'q');
+      shieldState.board = nb;
+      shieldState.lastMove = move;
+      shieldState.justMovedSq = { r: move.toR, c: move.toC };
+      shieldState.selected = null;
+      if (captured) Sound.capture(); else Sound.move();
+      return captured;
+    }
+
+    async function handleShieldClick(r, c) {
+      if (!shieldState || shieldState.running) return;
+      const step = SHIELD_STEPS[curShieldIdx];
+      const piece = shieldState.board[r][c];
+      const movable = ['captureQueen', 'addDefender', 'final'].includes(step.type);
+
+      if (!movable) {
+        const attackers = getAttackers(shieldState.board, step.target, step.attackColor).length;
+        const defenders = getAttackers(shieldState.board, step.target, step.defendColor).length;
+        const msg = `En el punto ${step.target} hay ${attackers} atacantes y ${defenders} defensores. Las flechas rojas atacan y las verdes protegen.`;
+        shieldState.bubbleHtml = `<strong>Cuenta conmigo:</strong> ${msg}`;
+        shieldState.bubbleClass = '';
+        Sound.select();
+        speakShield(msg, true);
+        renderShield(false);
+        return;
+      }
+
+      if (shieldState.selected) {
+        const legals = getLegalMoves(shieldState.board, shieldState.state, shieldState.selected.r, shieldState.selected.c);
+        const move = legals.find(m => m.toR === r && m.toC === c);
+        if (move) {
+          const from = toCoord(move.fromR, move.fromC), to = toCoord(move.toR, move.toC);
+          if (step.type === 'captureQueen' && !(from === 'd1' && to === 'd5')) {
+            shieldState.bubbleHtml = 'Para ver la lección, captura con la <strong>Dama de d1 a d5</strong>.';
+            shieldState.bubbleClass = 'warn'; Sound.error(); renderShield(false); return;
+          }
+          if (step.type === 'addDefender' && !(from === 'b1' && to === 'c3')) {
+            shieldState.bubbleHtml = 'El defensor que falta es <strong>Relincho: de b1 a c3</strong>.';
+            shieldState.bubbleClass = 'warn'; Sound.error(); renderShield(false); return;
+          }
+          applyShieldMove(move);
+
+          if (step.type === 'captureQueen') {
+            shieldState.running = true;
+            shieldState.bubbleHtml = 'Capturaste el peón… pero mira: <strong>las negras recapturan</strong> porque d5 estaba protegido.';
+            shieldState.bubbleClass = 'warn';
+            speakShield('Capturaste el peón, pero las negras recapturan porque de cinco estaba protegido.', false);
+            renderShield(false);
+            const token = shieldToken;
+            setTimeout(() => {
+              if (token !== shieldToken) return;
+              const f = fromCoord('e6'), t = fromCoord('d5');
+              applyShieldMove({ fromR: f.r, fromC: f.c, toR: t.r, toC: t.c, capture: true });
+              shieldState.running = false;
+              completeShieldStep('Perdiste la Dama por un peón. Moraleja: no captures una pieza protegida si tienes menos atacantes que defensores.');
+            }, 1050);
+            return;
+          }
+
+          if (step.type === 'addDefender') {
+            completeShieldStep('¡Ahora e4 tiene 2 defensores contra 2 atacantes! Agregar un defensor frenó el ataque rival.');
+            return;
+          }
+
+          if (step.type === 'final') {
+            const defenders = getAttackers(shieldState.board, 'e4', 'w');
+            const pawnStillThere = shieldState.board[fromCoord('e4').r][fromCoord('e4').c]?.type === 'p';
+            if (pawnStillThere && defenders.length >= 3) {
+              completeShieldStep('¡Protegiste e4 con 3 piezas! Si varias piezas tuyas cuidan el mismo punto, ganas el ataque.', 2);
+            } else {
+              shieldState.bubbleHtml = pawnStillThere
+                ? `Vas muy bien: e4 tiene <strong>${defenders.length} defensor${defenders.length === 1 ? '' : 'es'}</strong>. Sigue trayendo amigos hasta llegar a 3.`
+                : 'El peón debe quedarse en <strong>e4</strong>. Pulsa Reintentar paso y trae defensores a su alrededor.';
+              shieldState.bubbleClass = pawnStillThere ? '' : 'warn';
+              speakShield(shieldState.bubbleHtml, false);
+              renderShield(false);
+            }
+            return;
+          }
+        }
+      }
+
+      if (piece && piece.color === 'w') {
+        shieldState.selected = { r, c };
+        Sound.select();
+        renderShield(false);
+      } else if (shieldState.selected) {
+        Sound.error();
+        flashShake(document.getElementById('shieldBoardFrame'));
+      }
+    }
+
+    function replayShieldArrows() {
+      const step = SHIELD_STEPS[curShieldIdx];
+      const arrows = defenseArrows(shieldState.board, step.target, step.attackColor, step.defendColor);
+      const token = ++shieldToken;
+      shieldState.running = true;
+      renderArrows(document.getElementById('shieldArrows'), []);
+      let i = 0;
+      const showNext = () => {
+        if (token !== shieldToken) return;
+        if (i < arrows.length) {
+          Sound.note(i + 2);
+          renderArrows(document.getElementById('shieldArrows'), arrows.slice(0, i + 1));
+          i++;
+          setTimeout(showNext, 380);
+        } else {
+          shieldState.running = false;
+          renderShield(false);
+        }
+      };
+      showNext();
+    }
+
+    function runShieldSequence() {
+      const step = SHIELD_STEPS[curShieldIdx];
+      if (!step.sequence || shieldState.running) return;
+      // Reinicia la posición para poder ver el intercambio las veces que quieran.
+      shieldState.board = buildBoardFromMap(step.board);
+      shieldState.selected = null; shieldState.lastMove = null; shieldState.justMovedSq = null;
+      shieldState.running = true;
+      const token = ++shieldToken;
+      let i = 0;
+      const next = () => {
+        if (token !== shieldToken) return;
+        if (i >= step.sequence.length) {
+          shieldState.running = false;
+          completeShieldStep('Las blancas ganaron el punto porque sobreprotegieron d5: 4 atacantes contra 2 defensores.');
+          return;
+        }
+        const item = step.sequence[i++];
+        const f = fromCoord(item.from), t = fromCoord(item.to);
+        applyShieldMove({ fromR: f.r, fromC: f.c, toR: t.r, toC: t.c, capture: true });
+        shieldState.bubbleHtml = `<strong>Captura ${i}:</strong> ${item.text}`;
+        shieldState.bubbleClass = '';
+        speakShield(item.text, false);
+        renderShield(false);
+        setTimeout(next, 1250);
+      };
+      renderShield(false);
+      setTimeout(next, 450);
+    }
+
+    document.getElementById('shieldSpeakBtn').onclick = () => speakShield(shieldState.bubbleHtml, true);
+    document.getElementById('shieldStopBtn').onclick = () => VoiceEngine.stop();
+    document.getElementById('shieldResetBtn').onclick = () => { Sound.select(); initShieldStep(false); };
+    document.getElementById('shieldActionBtn').onclick = () => {
+      const step = SHIELD_STEPS[curShieldIdx];
+      Sound.select();
+      if (step.type === 'sequence') runShieldSequence(); else replayShieldArrows();
+    };
+    document.getElementById('shieldPrevBtn').onclick = () => {
+      if (curShieldIdx > 0) { curShieldIdx--; Sound.select(); initShieldStep(true); }
+    };
+    document.getElementById('shieldNextBtn').onclick = () => {
+      if (curShieldIdx < SHIELD_STEPS.length - 1) { curShieldIdx++; Sound.select(); initShieldStep(true); }
+      else goToView('strategies');
+    };
+
+    /* =====================================================================
+       13C. TRUCOS Y ESTRATEGIAS DEL REINO
+    ====================================================================== */
+    const STRATEGIES = [
+      { id:'horquilla', kind:'Táctica', emoji:'🍴', title:'Horquilla', speaker:'n', board:{e5:'wn',h1:'wk',c6:'bq',g6:'br',e8:'bk'},
+        arrows:[{from:'e5',to:'c6',color:'#ff4769'},{from:'e5',to:'g6',color:'#ff4769'}],
+        desc:'Una pieza ataca dos tesoros a la vez. Relincho es el rey de la horquilla porque salta en ele y ataca en muchas direcciones.' },
+      { id:'clavada', kind:'Táctica', emoji:'📌', title:'Clavada', speaker:'b', board:{b5:'wb',g1:'wk',c6:'bn',e8:'bk'},
+        arrows:[{from:'b5',to:'e8',color:'#8c6dff'}],
+        desc:'Una pieza no puede moverse porque detrás está su Rey. El Caballo de c6 está clavado por el rayo diagonal de Braulio.' },
+      { id:'enfilada', kind:'Táctica', emoji:'🎯', title:'Enfilada', speaker:'r', board:{e1:'wr',f2:'wk',e5:'bq',e8:'bk'},
+        arrows:[{from:'e1',to:'e8',color:'#ff8c42'}],
+        desc:'Atacas una pieza valiosa y, si se aparta, tu rayo llega a la que estaba detrás. Es como la clavada, pero al revés.' },
+      { id:'descubierto', kind:'Táctica', emoji:'🎁', title:'Ataque descubierto', speaker:'b', board:{c4:'wb',e6:'wn',g1:'wk',g8:'bk'},
+        arrows:[{from:'e6',to:'f4',color:'#22c58b'},{from:'c4',to:'g8',color:'#ff4769',dashed:true}],
+        desc:'Una pieza se aparta y descubre el ataque de otra que estaba escondida detrás. ¡Sorpresa para el Rey rival!' },
+      { id:'doble-ataque', kind:'Táctica', emoji:'⚔️', title:'Doble ataque', speaker:'q', board:{d1:'wq',g1:'wk',a4:'br',h5:'bp',e8:'bk'},
+        arrows:[{from:'d1',to:'a4',color:'#ff4769'},{from:'d1',to:'h5',color:'#ff8c42'}],
+        desc:'Amenazas dos cosas en una sola jugada. El rival solo puede salvar una, así que tú ganas la otra.' },
+      { id:'desviacion', kind:'Táctica', emoji:'🧲', title:'Desviación', speaker:'r', board:{d1:'wr',a4:'wn',h1:'wk',d8:'bq',b6:'bb',e8:'bk'},
+        arrows:[{from:'d1',to:'d8',color:'#ff4769'},{from:'d8',to:'b6',color:'#22c58b',dashed:true}],
+        desc:'Obligas a una defensora a abandonar su puesto. Si la Dama deja de cuidar al Alfil, el Alfil queda sin escudo.' },
+      { id:'atraccion', kind:'Táctica', emoji:'🪤', title:'Atracción', speaker:'q', board:{d3:'wq',g5:'wn',g1:'wk',h7:'bp',f6:'bn',g8:'bk'},
+        arrows:[{from:'d3',to:'h7',color:'#ff4769'},{from:'g8',to:'h7',color:'#8c6dff',dashed:true}],
+        desc:'Atraes al Rey o a una pieza importante a una casilla peligrosa, lejos de su escondite seguro.' },
+      { id:'sacrificio', kind:'Táctica', emoji:'🎆', title:'Sacrificio', speaker:'b', board:{d3:'wb',d1:'wq',g1:'wk',h7:'bp',f6:'bn',g8:'bk'},
+        arrows:[{from:'d3',to:'h7',color:'#ff4769'},{from:'d1',to:'h5',color:'#ff8c42',dashed:true}],
+        desc:'Entregas una pieza a propósito para abrir la muralla del Rey y dar un ataque mucho más fuerte después.' },
+      { id:'interferencia', kind:'Táctica', emoji:'🚧', title:'Interferencia', speaker:'n', board:{d2:'wn',h1:'wq',g1:'wk',c6:'bb',g2:'bp',g8:'bk'},
+        arrows:[{from:'d2',to:'e4',color:'#22c58b'},{from:'c6',to:'g2',color:'#ff4769',dashed:true}],
+        desc:'Te colocas en medio de la línea que protege a una pieza. Al tapar el camino, el defensor ya no puede ayudar.' },
+      { id:'contar', kind:'Técnica', emoji:'🔢', title:'Contar atacantes y defensores', speaker:'b', board:{e4:'wp',c3:'wn',b3:'wb',g1:'wk',d5:'bp',e6:'bp',f6:'bn',d8:'bq',g8:'bk'},
+        arrows:[{from:'e4',to:'d5',color:'#22c58b'},{from:'c3',to:'d5',color:'#22c58b'},{from:'b3',to:'d5',color:'#22c58b'},{from:'e6',to:'d5',color:'#ff4769'},{from:'f6',to:'d5',color:'#ff4769'},{from:'d8',to:'d5',color:'#ff4769'}],
+        desc:'Antes de capturar, cuenta flechas: si atacan más piezas tuyas que defensoras rivales, el intercambio te conviene.' },
+      { id:'sobreproteccion', kind:'Técnica', emoji:'🛡️', title:'Sobreprotección', speaker:'r', board:{e4:'wp',c3:'wn',b3:'wb',d1:'wr',g1:'wk',d5:'bp',e6:'bp',f6:'bn',g8:'bk'},
+        arrows:[{from:'e4',to:'d5',color:'#22c58b'},{from:'c3',to:'d5',color:'#22c58b'},{from:'b3',to:'d5',color:'#22c58b'},{from:'d1',to:'d5',color:'#22c58b'},{from:'e6',to:'d5',color:'#ff4769'},{from:'f6',to:'d5',color:'#ff4769'}],
+        desc:'Protege un mismo punto con varias piezas. Si cuidan el centro entre muchos amigos, ganas el ataque y puedes avanzar.' },
+      { id:'cadena', kind:'Técnica', emoji:'🤝', title:'Cadena de protección', speaker:'p', board:{b2:'wp',c3:'wp',d4:'wp',e5:'wp',f3:'wn',g1:'wk',f7:'bn',g7:'bb',g8:'bk'},
+        arrows:[{from:'b2',to:'c3',color:'#22c58b'},{from:'c3',to:'d4',color:'#22c58b'},{from:'d4',to:'e5',color:'#22c58b'},{from:'f3',to:'e5',color:'#22c58b'}],
+        desc:'Tus piezas se protegen unas a otras como amigos en fila. Una cadena fuerte es muy difícil de romper.' },
+      { id:'rey-seguro', kind:'Técnica', emoji:'👑', title:'Rey seguro tras el enroque', speaker:'k', board:{g1:'wk',f1:'wr',f2:'wp',g2:'wp',h2:'wp',d1:'wq',h4:'bq',g8:'bk'},
+        arrows:[{from:'h4',to:'f2',color:'#ff4769'},{from:'g1',to:'f2',color:'#22c58b'},{from:'f1',to:'f2',color:'#22c58b'}],
+        desc:'Enrócate pronto y cuida la muralla de peones. Un Rey seguro permite que todo tu equipo ataque sin miedo.' },
+      { id:'peon-pasado', kind:'Técnica', emoji:'🏃', title:'Peón pasado', speaker:'p', board:{e6:'wp',f6:'wk',a1:'wr',d8:'bk',a8:'br'},
+        arrows:[{from:'e6',to:'e8',color:'#22c58b'},{from:'f6',to:'e7',color:'#8c6dff',dashed:true}],
+        desc:'Un peón sin enemigos enfrente quiere coronarse. Protégelo con tu Rey o tu Torre y empuja paso a paso.' },
+      { id:'oposicion', kind:'Técnica', emoji:'🤴', title:'Oposición de reyes', speaker:'k', board:{e4:'wk',e3:'wp',e6:'bk'},
+        arrows:[{from:'e4',to:'e5',color:'#22c58b'},{from:'e6',to:'e5',color:'#ff4769'}],
+        desc:'En el final, los reyes se miran con una casilla en medio. Quien no tiene que moverse gana espacio para su peón.' },
+      { id:'mate-dama', kind:'Técnica', emoji:'👑', title:'Mate con Dama y Rey', speaker:'q', board:{g7:'wq',f6:'wk',h8:'bk'},
+        arrows:[{from:'f6',to:'g7',color:'#22c58b'},{from:'g7',to:'h8',color:'#ff4769'}],
+        desc:'La Dama da mate pegada al Rey rival, protegida por tu propio Rey. Primero empuja al Rey a la esquina.' },
+      { id:'mate-torre', kind:'Técnica', emoji:'🏰', title:'Mate con Torre y Rey', speaker:'r', board:{a8:'wr',f7:'wk',h8:'bk'},
+        arrows:[{from:'a8',to:'h8',color:'#ff4769'},{from:'f7',to:'g7',color:'#22c58b',dashed:true}],
+        desc:'La Torre corta la última fila y tu Rey tapa las salidas. Es el mate de pasillo más famoso del final.' },
+      { id:'centro', kind:'Estrategia', emoji:'💎', title:'Controla el centro', speaker:'p', board:{e4:'wp',d4:'wp',f3:'wn',c3:'wn',g1:'wk',e5:'bp',d5:'bp',f6:'bn',c6:'bn',g8:'bk'},
+        arrows:[{from:'e4',to:'d5',color:'#22c58b'},{from:'d4',to:'e5',color:'#22c58b'},{from:'f3',to:'e5',color:'#8c6dff'},{from:'c3',to:'d5',color:'#8c6dff'}],
+        desc:'Las casillas d4, e4, d5 y e5 son la plaza del Reino. Desde el centro tus piezas llegan a todas partes.' },
+      { id:'desarrollar', kind:'Estrategia', emoji:'🌱', title:'Desarrolla tus piezas', speaker:'n', board:{e4:'wp',f3:'wn',c3:'wn',c4:'wb',g1:'wk',e5:'bp',f6:'bn',c6:'bn',g8:'bk'},
+        arrows:[{from:'g1',to:'f3',color:'#22c58b',dashed:true},{from:'b1',to:'c3',color:'#22c58b',dashed:true},{from:'f1',to:'c4',color:'#8c6dff',dashed:true}],
+        desc:'Saca caballos y alfiles al principio, como despertar a todo el equipo. Una pieza dormida en casa no ayuda.' },
+      { id:'no-repetir', kind:'Estrategia', emoji:'🔁', title:'No muevas la misma pieza', speaker:'b', board:{e4:'wp',f3:'wn',c4:'wb',d1:'wq',g1:'wk',e5:'bp',f6:'bn',g8:'bk'},
+        arrows:[{from:'d1',to:'h5',color:'#ff4769',dashed:true},{from:'b1',to:'c3',color:'#22c58b'}],
+        desc:'Al inicio, mover la misma pieza muchas veces deja dormidas a las demás. Mejor despierta una pieza nueva cada turno.' },
+      { id:'torres-conectadas', kind:'Estrategia', emoji:'🏰', title:'Conecta tus torres', speaker:'r', board:{a1:'wr',f1:'wr',g1:'wk',d2:'wq',c4:'wb',f3:'wn',f2:'wp',g2:'wp',h2:'wp',g8:'bk'},
+        arrows:[{from:'a1',to:'f1',color:'#22c58b'}],
+        desc:'Cuando entre tus torres ya no hay piezas, se protegen mutuamente y pueden ir juntas a las columnas importantes.' },
+      { id:'columna-abierta', kind:'Estrategia', emoji:'🛣️', title:'Ocupa columnas abiertas', speaker:'r', board:{d1:'wr',g1:'wk',d8:'bq',g8:'bk'},
+        arrows:[{from:'d1',to:'d8',color:'#ff8c42'}],
+        desc:'Una columna sin peones es una carretera libre. Pon ahí tu Torre para llegar hasta el fondo del tablero.' },
+      { id:'que-amenazan', kind:'Estrategia', emoji:'👀', title:'¿Qué me amenazan?', speaker:'k', board:{e1:'wk',f2:'wp',g1:'wn',b6:'bq',g8:'bk'},
+        arrows:[{from:'b6',to:'f2',color:'#ff4769'}],
+        desc:'Antes de mover, pregúntate: ¿qué me amenazan?, ¿qué pieza está sin protector? Ver el peligro es la mitad de la defensa.' }
+    ];
+
+    let curStrategyIdx = 0;
+    let strategyFilter = 'all';
+    let strategyArrows = [];
+    let strategyToken = 0;
+
+    function speakStrategy(text, force = false) {
+      const item = STRATEGIES[curStrategyIdx];
+      VoiceEngine.speak(item.speaker, text, { targetEl: document.getElementById('strategySpeaker'), force });
+    }
+
+    function selectStrategy(idx, shouldSpeak = true) {
+      curStrategyIdx = idx;
+      const item = STRATEGIES[idx];
+      strategyArrows = item.arrows ? [...item.arrows] : [];
+      if (!progress.strategiesViewed.includes(item.id)) {
+        progress.strategiesViewed.push(item.id);
+        if (progress.strategiesViewed.length % 5 === 0) progress.stars += 1;
+        saveProgress();
+      }
+      renderStrategies(false);
+      if (shouldSpeak) speakStrategy(`${item.title}. ${item.desc}`, true);
+    }
+
+    function renderStrategyGrid() {
+      const grid = document.getElementById('strategyGrid');
+      grid.innerHTML = '';
+      STRATEGIES.forEach((item, idx) => {
+        if (strategyFilter !== 'all' && item.kind !== strategyFilter) return;
+        const card = document.createElement('article');
+        card.className = `strategy-card${idx === curStrategyIdx ? ' active' : ''}`;
+        const seen = progress.strategiesViewed.includes(item.id);
+        card.innerHTML = `
+          <span class="chip purple strategy-kind">${item.kind}${seen ? ' · ✅ vista' : ''}</span>
+          <h3><span>${item.emoji}</span> ${item.title}</h3>
+          <p>${item.desc}</p>
+          <div class="btn-row">
+            <button class="btn-pill bg-purple" data-strategy-view="${idx}">👀 Ver ejemplo</button>
+            <button class="btn-soft" data-strategy-listen="${idx}">🔊 Escuchar</button>
+          </div>`;
+        card.querySelector(`[data-strategy-view="${idx}"]`).onclick = () => { Sound.select(); selectStrategy(idx, false); document.getElementById('strategyBoardFrame').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+        card.querySelector(`[data-strategy-listen="${idx}"]`).onclick = () => { Sound.select(); selectStrategy(idx, true); };
+        grid.appendChild(card);
+      });
+    }
+
+    function renderStrategies(autoTalk = false) {
+      const item = STRATEGIES[curStrategyIdx];
+      if (!strategyArrows.length && item.arrows) strategyArrows = [...item.arrows];
+      const speaker = document.getElementById('strategySpeaker');
+      speaker.innerHTML = getPieceSVG(item.speaker, 'w');
+      speaker.onclick = () => speakStrategy(`${item.title}. ${item.desc}`, true);
+      document.getElementById('strategyProgressChip').textContent = `${progress.strategiesViewed.length} / ${STRATEGIES.length} tarjetas exploradas`;
+      document.getElementById('strategyBanner').textContent = `${item.emoji} ${item.title}`;
+      document.getElementById('strategyKindTag').textContent = item.kind;
+      document.getElementById('strategyTitle').textContent = item.title;
+      document.getElementById('strategyMetaChips').innerHTML = `<span class="chip purple">${item.kind}</span><span class="chip green">🛡️ Ejemplo en tablero</span>`;
+      document.getElementById('strategyCoachEmoji').textContent = item.emoji;
+      document.getElementById('strategyCoachText').innerHTML = `<strong>${CHARACTERS[item.speaker].name} explica:</strong> ${item.desc}`;
+      renderBoard(document.getElementById('strategyBoard'), buildBoardFromMap(item.board), {
+        showHints: false,
+        onClick: () => speakStrategy(`${item.title}. ${item.desc}`, true)
+      });
+      renderArrows(document.getElementById('strategyArrows'), strategyArrows);
+      renderStrategyGrid();
+      if (autoTalk && progress.autoSpeak) speakStrategy(`${item.title}. ${item.desc}`, false);
+    }
+
+    function initStrategies() {
+      strategyArrows = [...STRATEGIES[0].arrows];
+      document.querySelectorAll('[data-strategy-filter]').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('[data-strategy-filter]').forEach(x => x.classList.remove('active'));
+          btn.classList.add('active');
+          strategyFilter = btn.dataset.strategyFilter;
+          Sound.select();
+          renderStrategyGrid();
+        };
+      });
+      renderStrategies(false);
+    }
+
+    document.getElementById('strategySpeakBtn').onclick = () => {
+      const item = STRATEGIES[curStrategyIdx];
+      speakStrategy(`${item.title}. ${item.desc}`, true);
+    };
+    document.getElementById('strategyStopBtn').onclick = () => VoiceEngine.stop();
+    document.getElementById('strategyShieldBtn').onclick = () => goToView('shield');
+    document.getElementById('strategyReplayBtn').onclick = () => {
+      const item = STRATEGIES[curStrategyIdx];
+      const arrows = item.arrows || [];
+      const token = ++strategyToken;
+      strategyArrows = [];
+      renderArrows(document.getElementById('strategyArrows'), []);
+      let i = 0;
+      const showNext = () => {
+        if (token !== strategyToken) return;
+        if (i < arrows.length) {
+          strategyArrows = arrows.slice(0, i + 1);
+          Sound.note(i + 2);
+          renderArrows(document.getElementById('strategyArrows'), strategyArrows);
+          i++;
+          setTimeout(showNext, 420);
+        }
+      };
+      Sound.select();
+      showNext();
+    };
 
     /* =====================================================================
        14. VISTA RETOS MÁGICOS
@@ -4232,6 +5448,8 @@
       updateHeaderAndHomeProgress();
       initExplorerLegend();
       initLessonStep(false);
+      initShieldStep(false);
+      initStrategies();
       initPuzzle(false);
       newGame();
       renderExplorer();
